@@ -5,7 +5,7 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 set "REMOTE=https://github.com/dabu76/MIKKE.git"
-set "GIT_TERMINAL_PROMPT=1"
+set "GIT_TERMINAL_PROMPT=0"
 
 where git >nul 2>nul
 if errorlevel 1 (echo Git was not found. & goto :fail)
@@ -47,11 +47,38 @@ if errorlevel 1 (
   if errorlevel 1 goto :fail
 )
 git push -u origin HEAD:main
-if errorlevel 1 (
+if not errorlevel 1 goto :done
+
+rem GitHub does not accept passwords. Forget the old saved GitHub login and sign in with the browser.
+set "HELPER="
+git credential-manager --version >nul 2>nul
+if not errorlevel 1 set "HELPER=manager"
+if not defined HELPER (
+  git credential-manager-core --version >nul 2>nul
+  if not errorlevel 1 set "HELPER=manager-core"
+)
+if not defined HELPER (
   echo.
-  echo Sending failed. Check that the empty repository exists and that you are signed in to GitHub.
+  echo The browser sign-in tool was not found. Install the latest Git and try again:
+  echo   https://git-scm.com/download/win
   goto :fail
 )
+echo.
+echo The saved GitHub login was refused. Removing it and signing in again.
+echo A GitHub window will open. Choose "Sign in with your browser".
+echo.
+cmdkey /delete:LegacyGeneric:target=git:https://github.com >nul 2>nul
+cmdkey /delete:LegacyGeneric:target=git:https://dabu76@github.com >nul 2>nul
+rem The empty value drops other helpers that may still hold the old login. Only for this command.
+set "GIT_TERMINAL_PROMPT=0"
+git -c credential.helper= -c credential.helper=%HELPER% push -u origin HEAD:main
+if errorlevel 1 (
+  echo.
+  echo Sending failed. Please send the message above to Claude.
+  goto :fail
+)
+
+:done
 echo.
 echo Done. https://github.com/dabu76/MIKKE
 pause
