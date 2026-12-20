@@ -1,0 +1,25 @@
+# MIKKE ローカル開発環境（Phase 1）
+# backend / frontend サービスは、Laravel・Vue の初期化後に追加する。
+services:
+  db:
+    # PostgreSQL + PostGIS（ADR-003）。タグは暫定。実装開始時に公式サポート状況を確認して固定する。
+    image: postgis/postgis:16-3.4
+    container_name: mikke-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - mikke-db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mikke-db-data:

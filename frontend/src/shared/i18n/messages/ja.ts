@@ -1,0 +1,98 @@
+/** 画面の文言。日本語を基準とし、ほかの言語はこの形（Messages）に合わせる。 */
+const ja = {
+  nav: {
+    skip: '本文へ移動',
+    home: 'MIKKE トップ',
+    label: 'メイン',
+    features: '特集',
+    explore: 'さがす',
+  },
+  footer: {
+    catch: 'まだ知らない街の魅力を、見つけよう。',
+    osmBefore: '位置データの一部に ',
+    osmAfter: ' を使用しています（© OpenStreetMap contributors）',
+  },
+  common: {
+    loading: '読み込んでいます',
+    loadFailed: '読み込めませんでした',
+    period: '。',
+    checkConnection: '通信状況を確かめて、もう一度お試しください。',
+    reload: 'もう一度読み込む',
+    retry: 'もう一度試す',
+    categories: 'カテゴリ',
+    openInGoogleMaps: 'Googleマップで開く',
+    /** 見えない補足（読み上げ用）の区切り */
+    colon: '：',
+    listSeparator: '、',
+    distance: (value: string) => `約${value}`,
+  },
+  home: {
+    collections: 'テーマ別のコレクション',
+    areaHeading: '街からさがす',
+    nearMe: '現在地の近くをさがす',
+    expand: 'もっと見る',
+    collapse: '折りたたむ',
+  },
+  explore: {
+    title: 'さがす',
+    keyword: 'キーワード',
+    placeholder: '長屋、桜、道具屋筋…',
+    submit: 'さがす',
+    areas: '街',
+    nearMe: '現在地の近く',
+    view: '表示方法',
+    list: '一覧',
+    map: '地図',
+    positionDenied: '位置情報が許可されていません。ブラウザの設定で許可するか、上の街の名前から選んでください。',
+    positionUnavailable: '現在地を取得できませんでした。もう一度試すか、上の街の名前から選んでください。',
+    searchingNearby: '近くの場所をさがしています',
+    nothingNearby: '2km以内に見つかりませんでした。上の街の名前から選んでみてください。',
+    noPlaces: '条件に合う場所がありません。絞り込みを減らしてみてください。',
+    noContents: '条件に合うものがありません。言葉を短くするか、絞り込みを減らしてみてください。',
+  },
+  map: {
+    origin: '現在地',
+    loading: '地図を読み込んでいます',
+    unavailable: 'いまは地図を表示できません。それぞれの場所の「Googleマップで開く」から位置を確認できます。',
+  },
+  content: {
+    visit: '訪ねる',
+    caution: '営業時間や公開状況は変わることがあります。訪ねる前に公式の情報をご確認ください。',
+    sources: '参考にした資料',
+  },
+  place: {
+    types: '種類',
+    address: '住所',
+    caution: '営業時間や公開状況は、公式の情報をご確認ください。',
+    stories: 'この場所の話',
+  },
+  notFound: {
+    content: 'この記事が見つかりません',
+    place: 'この場所が見つかりません',
+    resourceHint: '公開が終わったか、アドレスが変わった可能性があります。',
+    exploreOthers: 'ほかの場所をさがす',
+    page: 'ページが見つかりません',
+    pageHint: 'アドレスが変わったか、入力に誤りがあるかもしれません。',
+    backHome: 'トップへ戻る',
+  },
+  admin: {
+    label: '管理',
+    viewSite: 'サイトを見る',
+    logout: 'ログアウト',
+    loginTitle: '管理画面ログイン',
+    email: 'メールアドレス',
+    password: 'パスワード',
+    login: 'ログイン',
+    loggingIn: 'ログインしています',
+    wrongCredentials: 'メールアドレスまたはパスワードが違います。',
+    tooManyAttempts: '試行回数が多すぎます。1分ほど待ってから、もう一度お試しください。',
+    loginFailed: 'ログインできませんでした。サーバーが起動しているか確かめてください。',
+    dashboard: 'ダッシュボード',
+    dashboardNote: 'これから、集めた情報の確認と公開をここで行えるようにします。',
+  },
+  /** slug ごとの表示名。ここにないものは、APIが返す日本語の名称をそのまま出す。 */
+  labels: {} as Record<string, string>,
+}
+
+export type Messages = typeof ja
+export default ja

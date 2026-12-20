@@ -1,0 +1,139 @@
+export interface HealthResponse {
+  status: 'ok' | 'degraded'
+  database: boolean
+  postgis: boolean
+}
+
+/** 単体・全件取得の成功レスポンス。 */
+export interface DataResponse<T> {
+  data: T
+}
+
+/** 一覧の成功レスポンス。next_cursor が null なら続きはない。 */
+export interface CursorPage<T> {
+  data: T[]
+  meta: {
+    limit: number
+    next_cursor: string | null
+  }
+}
+
+/** エラーレスポンス。details は入力エラー（validation_error）のときだけ項目別メッセージを持つ。 */
+export interface ApiErrorBody {
+  error: {
+    code: string
+    message: string
+    details: Record<string, string[]> | null
+  }
+}
+
+/** slug と名称だけの参照（カテゴリ・地域・場所種別）。 */
+export interface Label {
+  slug: string
+  name: string
+}
+
+export type Category = Label
+
+export interface MediaItem {
+  url: string
+  alt: string | null
+  width: number | null
+  height: number | null
+  attribution: string | null
+  license_name: string | null
+  license_url: string | null
+}
+
+export interface Place {
+  /** 公開ID（UUID） */
+  id: string
+  name: string
+  description: string | null
+  address: string | null
+  location: {
+    latitude: number
+    longitude: number
+  }
+  region: Label
+  types: Label[]
+}
+
+/** コンテンツに付く場所の参照。詳細では全項目（Place）が入る。 */
+export type PlaceRef = Pick<Place, 'id' | 'name' | 'region' | 'types'>
+
+export interface ContentSummary {
+  /** 公開ID（UUID） */
+  id: string
+  title: string
+  summary: string | null
+  cover: MediaItem | null
+  categories: Category[]
+  regions: Label[]
+  /** 関連する公開中の場所 */
+  places: PlaceRef[]
+  /** 最新の公開日時（UTC, ISO 8601） */
+  published_at: string
+}
+
+export type ContentSection =
+  | { type: 'text' | 'quote'; body: string; image: null }
+  | { type: 'image'; body: string | null; image: MediaItem }
+
+export interface ContentSource {
+  type: 'url' | 'book' | 'interview' | 'other'
+  title: string
+  url: string | null
+  citation: string | null
+}
+
+export interface ContentDetail extends ContentSummary {
+  first_published_at: string | null
+  available_until: string | null
+  sections: ContentSection[]
+  gallery: MediaItem[]
+  places: Place[]
+  sources: ContentSource[]
+}
+
+/** 一覧APIの共通パラメータ。category / region は slug。 */
+export interface ListParams {
+  q?: string
+  category?: string
+  region?: string
+  /** 1〜50（既定 20） */
+  limit?: number
+  cursor?: string
+}
+
+export interface Collection {
+  id: string
+  title: string
+  summary: string | null
+  cover: MediaItem | null
+  /** 先頭のコンテンツ。カバー画像がないときの絵柄に使う。 */
+  lead_content: ContentSummary
+}
+
+/** ログイン中の管理者。 */
+export interface AdminProfile {
+  name: string
+  email: string
+  organization: { name: string }
+  role: string
+}
+
+export interface NearbyPlace {
+  distance_m: number
+  place: Place
+  contents: ContentSummary[]
+}
+
+export interface NearbyParams {
+  latitude: number
+  longitude: number
+  /** 100〜5000（既定 2000） */
+  radius_m?: number
+  limit?: number
+  category?: string
+}

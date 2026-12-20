@@ -1,0 +1,156 @@
+/*
+ * MIKKE の基本スタイル。街で配られる2色刷りの小冊子をイメージし、
+ * 地域ごとに1色のインク（--area）を割り当てる。モバイル優先。
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --paper: #f4f0e0;
+  --paper-light: #fbf8ee;
+  --ink: #1f2a44;
+  --ink-soft: #55607a;
+  --rule: #cfc9b4;
+  --sun: #f2b83b;
+  --danger: #a8321c;
+
+  /* 地域が決まらないとき */
+  --area: #3f63b5;
+  --area-text: #2f4e9a;
+
+  --font-title: 'Kaisei Tokumin', 'Gowun Batang', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  --font-body: 'Zen Kaku Gothic New', 'IBM Plex Sans KR', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --gutter: 1.25rem;
+  --content-width: 1080px;
+  --reading-width: 40rem;
+
+  /* 管理画面の仮スタイルが参照する */
+  --color-border: var(--rule);
+
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-body);
+  line-height: 1.75;
+}
+
+/* 地域のインク。--area は塗り、--area-text は文字に使う（紙の上で十分なコントラスト）。 */
+[data-area='namba'] {
+  --area: #e0523a;
+  --area-text: #b0341f;
+}
+[data-area='shinsaibashi'] {
+  --area: #3f63b5;
+  --area-text: #2f4e9a;
+}
+[data-area='horie'] {
+  --area: #2f8f6b;
+  --area-text: #1d6b4e;
+}
+[data-area='karahori'] {
+  --area: #e0a21f;
+  --area-text: #835800;
+  --sun: #e0785a;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+  /* 文節で改行する（対応ブラウザのみ）。 */
+  word-break: auto-phrase;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* 韓国語は単語の途中で改行しない。中に混ざる日本語の本文は通常の改行に戻す。 */
+:root:lang(ko) body,
+:is(h1, h2, h3):lang(ko) {
+  word-break: keep-all;
+}
+
+:where(:lang(ko) [lang='ja']) {
+  word-break: normal;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button.solid {
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.button.solid:hover {
+  background: var(--area-text);
+  border-color: var(--area-text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

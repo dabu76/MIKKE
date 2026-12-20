@@ -1,0 +1,4 @@
+/* 韓国語のときだけ読み込む。基本の書体にはハングルがない。 */
+@import '@fontsource/gowun-batang/700.css';
+@import '@fontsource/ibm-plex-sans-kr/400.css';
+@import '@fontsource/ibm-plex-sans-kr/700.css';
