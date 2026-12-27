@@ -1,0 +1,83 @@
+import { locale } from '@/shared/i18n'
+
+import { hasGoogleMapsKey, loadGoogleMaps } from './googleMaps'
+
+/**
+ * Google Places（ブラウザ側）。写真などの内容は規約上保存できないため、表示のたびに問い合わせる。
+ * 同じ画面の中で同じ写真を二重に取りに行かないよう、開いている間だけ結果を覚えておく。
+ */
+
+export interface GooglePhoto {
+  url: string
+  authors: { name: string; uri: string | null }[]
+}
+
+async function placesLibrary(): Promise<google.maps.PlacesLibrary> {
+  if (!hasGoogleMapsKey) throw new Error('Google Maps API key is not set')
+  await loadGoogleMaps()
+  return (await google.maps.importLibrary('places')) as google.maps.PlacesLibrary
+}
+
+const photoRequests = new Map<string, Promise<GooglePhoto | null>>()
+
+/** 場所の1枚目の写真。写真がなければ null。 */
+export function fetchGooglePhoto(placeId: string, maxWidth = 960): Promise<GooglePhoto | null> {
+  const key = `${placeId}:${maxWidth}`
+  let request = photoRequests.get(key)
+  if (!request) {
+    request = (async () => {
+      const { Place } = await placesLibrary()
+      const place = new Place({ id: placeId, requestedLanguage: locale })
+      await place.fetchFields({ fields: ['photos'] })
+      const photo = place.photos?.[0]
+      if (!photo) return null
+      return {
+        url: photo.getURI({ maxWidth }),
+        authors: photo.authorAttributions.map((author) => ({ name: author.displayName, uri: author.uri || null })),
+      }
+    })()
+    // 失敗したものは、次に開いたとき取り直せるようにする。
+    request.catch(() => photoRequests.delete(key))
+    photoRequests.set(key, request)
+  }
+  return request
+}
+
+export interface GoogleMatch {
+  placeId: string
+  name: string
+  distanceM: number
+}
+
+/** 名前と位置から Google の場所を探す。近い順に最大3件。 */
+export async function searchGooglePlace(
+  name: string,
+  location: { latitude: number; longitude: number },
+): Promise<GoogleMatch[]> {
+  const { Place } = await placesLibrary()
+  const center = { lat: location.latitude, lng: location.longitude }
+  const { places } = await Place.searchByText({
+    textQuery: name,
+    fields: ['id', 'displayName', 'location'],
+    locationBias: { center, radius: 300 },
+    maxResultCount: 3,
+    language: 'ja',
+    region: 'jp',
+  })
+  return places
+    .filter((place) => place.location)
+    .map((place) => ({
+      placeId: place.id,
+      name: place.displayName ?? '',
+      distanceM: Math.round(distanceM(center, { lat: place.location!.lat(), lng: place.location!.lng() })),
+    }))
+    .sort((a, b) => a.distanceM - b.distanceM)
+}
+
+function distanceM(a: google.maps.LatLngLiteral, b: google.maps.LatLngLiteral): number {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLng = (b.lng - a.lng) * rad
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2
+  return 2 * 6371000 * Math.asin(Math.sqrt(h))
+}

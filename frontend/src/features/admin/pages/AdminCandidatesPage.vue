@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { fetchCandidates, reviewCandidate } from '@/shared/api/admin'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
+import GooglePlacePhoto from '@/shared/components/GooglePlacePhoto.vue'
 import { fill, t } from '@/shared/i18n'
 import type { PlaceCandidate, ReviewDecision, ReviewStatus } from '@/shared/types/api'
 import { formatDistance } from '@/shared/utils/format'
@@ -161,6 +162,9 @@ function mapUrl(candidate: PlaceCandidate): string {
               <a :href="photo.page_url" target="_blank" rel="noopener noreferrer">{{ photo.source }}</a>
             </figcaption>
           </figure>
+        </div>
+        <div v-else-if="item.google_place_id" class="photos">
+          <GooglePlacePhoto :place-id="item.google_place_id" :alt="item.name" :max-width="640" class="google-thumb" />
         </div>
         <p v-if="item.kana" class="kana" lang="ja">{{ item.kana }}</p>
         <p v-if="item.address" lang="ja">{{ item.address }}</p>
@@ -366,6 +370,13 @@ h2 {
   width: 100%;
   height: 12rem;
   object-fit: cover;
+  border: 1.5px solid var(--ink);
+}
+.google-thumb {
+  width: min(20rem, 80%);
+}
+.google-thumb :deep(img) {
+  height: 12rem;
   border: 1.5px solid var(--ink);
 }
 .photos figcaption {

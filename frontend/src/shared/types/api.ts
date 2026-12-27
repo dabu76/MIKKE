@@ -57,6 +57,8 @@ export interface Place {
   }
   region: Label
   types: Label[]
+  /** Google の place_id。写真はこれでブラウザから問い合わせる（保存しない）。 */
+  google_place_id?: string | null
 }
 
 /** コンテンツに付く場所の参照。詳細では全項目（Place）が入る。 */
@@ -159,6 +161,7 @@ export interface PlaceCandidate {
   review_status: ReviewStatus
   region: { name: string; slug: string } | null
   distance_m: number | null
+  google_place_id: string | null
   place: { id: string; name: string } | null
   story: {
     draft: string
@@ -196,4 +199,14 @@ export interface CandidateSummary {
     error: string | null
   } | null
   last_succeeded_at: string | null
+}
+
+/** Google の place_id を結び付ける対象（公開中の場所と、紹介エリア近くの候補）。 */
+export interface GoogleLinkTarget {
+  kind: 'place' | 'candidate'
+  id: string
+  name: string
+  address: string | null
+  location: { latitude: number; longitude: number }
+  google_place_id: string | null
 }

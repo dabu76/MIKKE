@@ -3,6 +3,7 @@ import type {
   CandidateSummary,
   CursorPage,
   DataResponse,
+  GoogleLinkTarget,
   PlaceCandidate,
   ReviewStatus,
 } from '@/shared/types/api'
@@ -46,4 +47,12 @@ export function fetchCandidates(query: CandidateQuery, signal?: AbortSignal): Pr
 
 export async function reviewCandidate(id: number, decision: ReviewStatus): Promise<PlaceCandidate> {
   return (await apiPost<DataResponse<PlaceCandidate>>(`/admin/candidates/${id}/review`, { decision })).data
+}
+
+export async function fetchGoogleLinkTargets(): Promise<GoogleLinkTarget[]> {
+  return (await apiGet<DataResponse<GoogleLinkTarget[]>>('/admin/google-places')).data
+}
+
+export function linkGooglePlace(target: Pick<GoogleLinkTarget, 'kind' | 'id'>, googlePlaceId: string | null): Promise<unknown> {
+  return apiPost('/admin/google-places', { kind: target.kind, id: target.id, google_place_id: googlePlaceId })
 }

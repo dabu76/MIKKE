@@ -44,6 +44,18 @@ const router = createRouter({
           component: () => import('@/features/contents/pages/ContentDetailPage.vue'),
           props: true,
         },
+        {
+          path: 'terms',
+          name: 'terms',
+          component: () => import('@/features/legal/pages/LegalPage.vue'),
+          props: { kind: 'terms' },
+        },
+        {
+          path: 'privacy',
+          name: 'privacy',
+          component: () => import('@/features/legal/pages/LegalPage.vue'),
+          props: { kind: 'privacy' },
+        },
       ],
     },
     // 管理画面
@@ -66,6 +78,11 @@ const router = createRouter({
           path: 'candidates',
           name: 'admin-candidates',
           component: () => import('@/features/admin/pages/AdminCandidatesPage.vue'),
+        },
+        {
+          path: 'google-places',
+          name: 'admin-google-places',
+          component: () => import('@/features/admin/pages/AdminGooglePlacesPage.vue'),
         },
       ],
     },

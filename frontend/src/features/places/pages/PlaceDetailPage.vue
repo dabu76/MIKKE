@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { fetchPlace, fetchPlaceContents } from '@/shared/api/places'
 import ArtFrame from '@/shared/components/ArtFrame.vue'
 import ContentRow from '@/shared/components/ContentRow.vue'
+import GooglePlacePhoto from '@/shared/components/GooglePlacePhoto.vue'
 import LoadMore from '@/shared/components/LoadMore.vue'
 import PageState from '@/shared/components/PageState.vue'
 import PlaceMap from '@/shared/components/PlaceMap.vue'
@@ -22,6 +23,9 @@ const props = defineProps<{ id: string }>()
 const { data: place, state, retry } = useResource(() => props.id, fetchPlace)
 usePageTitle(() => place.value?.name)
 const mapPlaces = computed(() => (place.value ? [place.value] : []))
+// 写真がない場所は、これまでどおり種類に合わせた絵を出す。
+const photoUnavailable = ref(false)
+watch(() => props.id, () => (photoUnavailable.value = false))
 
 const { items, loading, failed, finished, loadMore, reset } = usePagedList<ContentSummary>((cursor, signal) =>
   fetchPlaceContents(props.id, { limit: 10, cursor }, signal),
@@ -33,7 +37,14 @@ watch(() => props.id, reset, { immediate: true })
   <PageState v-if="state !== 'ready' || !place" :state="state === 'ready' ? 'loading' : state" subject="place" @retry="retry" />
   <article v-else :data-area="place.region.slug">
     <div class="top">
-      <ArtFrame :motif="motifForTypes(place.types)" class="art" />
+      <GooglePlacePhoto
+        v-if="place.google_place_id && hasGoogleMapsKey && !photoUnavailable"
+        :place-id="place.google_place_id"
+        :alt="place.name"
+        class="art photo"
+        @unavailable="photoUnavailable = true"
+      />
+      <ArtFrame v-else :motif="motifForTypes(place.types)" class="art" />
       <header>
         <RouterLink :to="{ name: 'explore', query: { region: place.region.slug } }" class="region">{{ labelName(place.region) }}</RouterLink>
         <h1 lang="ja">{{ place.name }}</h1>
@@ -69,6 +80,13 @@ watch(() => props.id, reset, { immediate: true })
 .art {
   aspect-ratio: 4 / 3;
   margin-inline: calc(var(--gutter) * -1);
+}
+.photo :deep(img) {
+  aspect-ratio: 4 / 3;
+  height: auto;
+}
+.photo :deep(figcaption) {
+  padding-inline: var(--gutter);
 }
 header {
   margin-top: 1.25rem;

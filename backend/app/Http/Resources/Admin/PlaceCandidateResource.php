@@ -28,6 +28,7 @@ class PlaceCandidateResource extends JsonResource
             'review_status' => $this->review_status,
             'region' => $this->region ? ['name' => $this->region->name, 'slug' => $this->region->slug] : null,
             'distance_m' => $this->distance_m,
+            'google_place_id' => $this->google_place_id,
             'place' => $this->place ? ['id' => $this->place->public_id, 'name' => $this->place->name] : null,
             'story' => $this->story_draft === null ? null : [
                 'draft' => $this->story_draft,

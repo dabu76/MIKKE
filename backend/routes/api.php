@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\GooglePlaceLinkController;
 use App\Http\Controllers\Admin\PlaceCandidateController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Public\CategoryController;
@@ -62,6 +63,8 @@ Route::prefix('admin')->middleware('web')->group(function () {
 
         Route::get('/candidates', [PlaceCandidateController::class, 'index']);
         Route::get('/candidates/summary', [PlaceCandidateController::class, 'summary']);
+        Route::get('/google-places', [GooglePlaceLinkController::class, 'index']);
+        Route::post('/google-places', [GooglePlaceLinkController::class, 'store']);
         Route::post('/candidates/{candidate}/review', [PlaceCandidateController::class, 'review'])->whereNumber('candidate');
     });
 });

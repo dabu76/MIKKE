@@ -67,7 +67,10 @@ const lastRun = computed(() => {
           <dd>{{ summary.pending.removed }}</dd>
         </div>
       </dl>
-      <RouterLink :to="{ name: 'admin-candidates' }" class="button">{{ t.admin.reviewNow }}</RouterLink>
+      <div class="links">
+        <RouterLink :to="{ name: 'admin-candidates' }" class="button">{{ t.admin.reviewNow }}</RouterLink>
+        <RouterLink :to="{ name: 'admin-google-places' }" class="button secondary">{{ t.admin.googleTitle }}</RouterLink>
+      </div>
 
       <h2>{{ t.admin.lastRun }}</h2>
       <p :class="{ error: summary.last_run?.status === 'failed' }">{{ lastRun }}</p>
@@ -121,6 +124,16 @@ h2 {
   color: var(--paper-light);
   font-weight: 700;
   text-decoration: none;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.button.secondary {
+  border: 1.5px solid var(--ink);
+  background: var(--paper-light);
+  color: var(--ink);
 }
 .error {
   color: var(--danger);
