@@ -4,7 +4,6 @@ namespace App\Imports;
 
 use App\Models\PlaceCandidate;
 use Illuminate\Support\Facades\DB;
-use Normalizer;
 
 /**
  * 候補の近くにあるMIKKEの場所を探す。
@@ -52,7 +51,8 @@ class PlaceMatcher
     /** 全角・半角をそろえ、括弧の中身・括弧・空白を除く。「練（小森家住宅）」→「練」 */
     private function normalize(string $name): string
     {
-        $name = Normalizer::normalize($name, Normalizer::FORM_KC) ?: $name;
+        // intl 拡張がない環境（WindowsのPHPなど）でも動くよう、mbstring で全角英数・記号を半角にそろえる。
+        $name = mb_convert_kana($name, 'asKV');
         $name = preg_replace('/\([^)]*\)|「|」|『|』|\s/u', '', $name);
 
         return mb_strtolower($name);
