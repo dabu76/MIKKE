@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PlaceCandidateController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\CollectionController;
@@ -58,5 +59,9 @@ Route::prefix('admin')->middleware('web')->group(function () {
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::get('/me', [SessionController::class, 'show']);
         Route::post('/logout', [SessionController::class, 'destroy']);
+
+        Route::get('/candidates', [PlaceCandidateController::class, 'index']);
+        Route::get('/candidates/summary', [PlaceCandidateController::class, 'summary']);
+        Route::post('/candidates/{candidate}/review', [PlaceCandidateController::class, 'review'])->whereNumber('candidate');
     });
 });

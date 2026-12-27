@@ -137,3 +137,46 @@ export interface NearbyParams {
   limit?: number
   category?: string
 }
+
+export type ReviewStatus = 'pending' | 'approved' | 'held' | 'rejected'
+export type ReviewDecision = Exclude<ReviewStatus, 'pending'>
+export type ChangeType = 'new' | 'changed' | 'removed'
+
+/** 外部データから集めた場所の候補（管理者だけが見る）。 */
+export interface PlaceCandidate {
+  id: number
+  dataset: string
+  name: string
+  kana: string | null
+  address: string | null
+  category: string | null
+  tel: string | null
+  url: string | null
+  url2: string | null
+  description: string | null
+  location: { latitude: number; longitude: number }
+  change_type: ChangeType
+  review_status: ReviewStatus
+  region: { name: string; slug: string } | null
+  distance_m: number | null
+  place: { id: string; name: string } | null
+  first_seen_at: string
+  changed_at: string
+  removed_at: string | null
+  reviewed_at: string | null
+}
+
+export interface CandidateSummary {
+  pending: { total: number; near: number; new: number; changed: number; removed: number }
+  last_run: {
+    status: 'running' | 'succeeded' | 'failed'
+    started_at: string
+    finished_at: string | null
+    fetched_count: number
+    new_count: number
+    changed_count: number
+    removed_count: number
+    error: string | null
+  } | null
+  last_succeeded_at: string | null
+}

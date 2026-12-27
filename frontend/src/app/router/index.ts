@@ -62,6 +62,11 @@ const router = createRouter({
           name: 'admin-dashboard',
           component: () => import('@/features/admin/pages/AdminDashboardPage.vue'),
         },
+        {
+          path: 'candidates',
+          name: 'admin-candidates',
+          component: () => import('@/features/admin/pages/AdminCandidatesPage.vue'),
+        },
       ],
     },
     {

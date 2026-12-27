@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Resources\Admin;
+
+use App\Models\PlaceCandidate;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin PlaceCandidate */
+class PlaceCandidateResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'dataset' => $this->dataset,
+            'name' => $this->name,
+            'kana' => $this->kana,
+            'address' => $this->address,
+            'category' => $this->category,
+            'tel' => $this->tel,
+            'url' => $this->url,
+            'url2' => $this->url2,
+            'description' => $this->description,
+            'location' => ['latitude' => $this->location->latitude, 'longitude' => $this->location->longitude],
+            'change_type' => $this->change_type,
+            'review_status' => $this->review_status,
+            'region' => $this->region ? ['name' => $this->region->name, 'slug' => $this->region->slug] : null,
+            'distance_m' => $this->distance_m,
+            'place' => $this->place ? ['id' => $this->place->public_id, 'name' => $this->place->name] : null,
+            'first_seen_at' => $this->first_seen_at,
+            'changed_at' => $this->changed_at,
+            'removed_at' => $this->removed_at,
+            'reviewed_at' => $this->reviewed_at,
+        ];
+    }
+}
