@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\CandidatePhoto;
 use App\Models\PlaceCandidate;
 use Illuminate\Console\Command;
 use JsonException;
@@ -32,8 +33,11 @@ class LoadStoryDrafts extends Command
             }
 
             foreach ($data['drafts'] ?? [] as $draft) {
-                $updated = PlaceCandidate::where('source', $data['source'])
-                    ->where('name', $draft['name'])
+                $candidates = PlaceCandidate::where('source', $data['source'])->where('name', $draft['name']);
+                foreach ((clone $candidates)->pluck('id') as $id) {
+                    $this->attachPhotos($id, $draft['photos'] ?? []);
+                }
+                $updated = $candidates
                     ->update([
                         'story_draft' => $draft['story'],
                         'story_notes' => $draft['notes'] ?? null,
@@ -51,5 +55,21 @@ class LoadStoryDrafts extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * 写真の候補（Commons のファイル名）を登録する。ライセンス等は mikke:fetch-commons-photos が取得する。
+     *
+     * @param  list<string>  $titles
+     */
+    private function attachPhotos(int $candidateId, array $titles): void
+    {
+        foreach (array_values($titles) as $order => $title) {
+            $title = str_starts_with($title, 'File:') ? $title : 'File:'.$title;
+            CandidatePhoto::firstOrCreate(
+                ['place_candidate_id' => $candidateId, 'file_title' => $title],
+                ['sort_order' => $order],
+            );
+        }
     }
 }

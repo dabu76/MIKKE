@@ -123,6 +123,7 @@ const ko: Messages = {
     storyDraft: '소개글 초안',
     storyNotes: '확인 메모',
     storySources: '출처',
+    photoCredit: '사진',
     hasStory: '초안 있음',
   },
   labels: {

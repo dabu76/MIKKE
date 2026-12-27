@@ -123,6 +123,7 @@ const en: Messages = {
     storyDraft: 'Story draft',
     storyNotes: 'Notes to check',
     storySources: 'Sources',
+    photoCredit: 'Photo',
     hasStory: 'Draft ready',
   },
   labels: {

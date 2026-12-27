@@ -6,6 +6,7 @@ use App\Casts\AsGeoPoint;
 use App\Casts\AsPreciseDateTime;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PlaceCandidate extends Model
 {
@@ -17,6 +18,12 @@ class PlaceCandidate extends Model
     public function place(): BelongsTo
     {
         return $this->belongsTo(Place::class);
+    }
+
+    /** @return HasMany<CandidatePhoto, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(CandidatePhoto::class)->orderBy('sort_order')->orderBy('id');
     }
 
     /** @return BelongsTo<Region, $this> */

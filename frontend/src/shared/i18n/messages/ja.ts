@@ -123,6 +123,7 @@ const ja = {
     storyDraft: '紹介文の下書き',
     storyNotes: '確認メモ',
     storySources: '出典',
+    photoCredit: '写真',
     hasStory: '下書きあり',
   },
   /** slug ごとの表示名。ここにないものは、APIが返す日本語の名称をそのまま出す。 */

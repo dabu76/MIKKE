@@ -3,6 +3,7 @@ rem Collects Osaka City open data (Map Navi Osaka) as candidates for /admin revi
 rem 1. Applies new database migrations.
 rem 2. Reads the CSV files in backend\storage\app\private\osaka if they exist, otherwise downloads them.
 rem 3. Attaches story drafts in backend\database\drafts.
+rem 4. Fetches photo licenses and authors from Wikimedia Commons.
 chcp 65001 >nul
 setlocal
 set "ROOT=%~dp0"
@@ -23,6 +24,10 @@ if errorlevel 1 goto :fail
 
 echo === Attach story drafts ===
 call "%ROOT%artisan.bat" mikke:load-story-drafts >> "%LOG%" 2>&1
+if errorlevel 1 goto :fail
+
+echo === Fetch photo licenses from Wikimedia Commons ===
+call "%ROOT%artisan.bat" mikke:fetch-commons-photos >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
 
 type "%LOG%"

@@ -141,6 +141,27 @@ function mapUrl(candidate: PlaceCandidate): string {
           <span v-if="item.story" class="tag story-tag">{{ t.admin.hasStory }}</span>
         </div>
         <h2 lang="ja">{{ item.name }}</h2>
+        <div v-if="item.photos.length" class="photos">
+          <figure v-for="photo in item.photos" :key="photo.page_url">
+            <img
+              :src="photo.thumb_url"
+              :width="photo.width ?? undefined"
+              :height="photo.height ?? undefined"
+              :alt="item.name"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+            <figcaption>
+              {{ t.admin.photoCredit }}: {{ photo.artist ?? '?' }} /
+              <a v-if="photo.license_url" :href="photo.license_url" target="_blank" rel="noopener noreferrer">{{
+                photo.license
+              }}</a>
+              <span v-else>{{ photo.license }}</span>
+              /
+              <a :href="photo.page_url" target="_blank" rel="noopener noreferrer">{{ photo.source }}</a>
+            </figcaption>
+          </figure>
+        </div>
         <p v-if="item.kana" class="kana" lang="ja">{{ item.kana }}</p>
         <p v-if="item.address" lang="ja">{{ item.address }}</p>
         <p v-if="item.place" class="same">{{ fill(t.admin.sameAs, { name: item.place.name }) }}</p>
@@ -328,6 +349,30 @@ h2 {
 }
 .result {
   font-weight: 700;
+}
+.photos {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0.6rem 0;
+  overflow-x: auto;
+}
+.photos figure {
+  flex: 0 0 auto;
+  width: min(20rem, 80%);
+  margin: 0;
+}
+.photos img {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  object-fit: cover;
+  border: 1.5px solid var(--ink);
+}
+.photos figcaption {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
 }
 .story {
   margin-top: 0.75rem;

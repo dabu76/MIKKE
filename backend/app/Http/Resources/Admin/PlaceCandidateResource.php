@@ -36,6 +36,17 @@ class PlaceCandidateResource extends JsonResource
                 'written_by' => $this->story_written_by,
                 'drafted_at' => $this->story_drafted_at,
             ],
+            // 表示してよい写真だけ。ライセンスと撮影者は必ず一緒に表示する。
+            'photos' => $this->photos->where('status', 'ok')->values()->map(fn ($photo): array => [
+                'thumb_url' => $photo->thumb_url,
+                'page_url' => $photo->page_url,
+                'width' => $photo->width,
+                'height' => $photo->height,
+                'license' => $photo->license,
+                'license_url' => $photo->license_url,
+                'artist' => $photo->artist,
+                'source' => 'Wikimedia Commons',
+            ])->all(),
             'first_seen_at' => $this->first_seen_at,
             'changed_at' => $this->changed_at,
             'removed_at' => $this->removed_at,

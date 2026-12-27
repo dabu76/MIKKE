@@ -167,6 +167,16 @@ export interface PlaceCandidate {
     written_by: string | null
     drafted_at: string | null
   } | null
+  photos: {
+    thumb_url: string
+    page_url: string
+    width: number | null
+    height: number | null
+    license: string | null
+    license_url: string | null
+    artist: string | null
+    source: string
+  }[]
   first_seen_at: string
   changed_at: string
   removed_at: string | null
