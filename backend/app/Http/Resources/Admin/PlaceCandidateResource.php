@@ -29,6 +29,13 @@ class PlaceCandidateResource extends JsonResource
             'region' => $this->region ? ['name' => $this->region->name, 'slug' => $this->region->slug] : null,
             'distance_m' => $this->distance_m,
             'place' => $this->place ? ['id' => $this->place->public_id, 'name' => $this->place->name] : null,
+            'story' => $this->story_draft === null ? null : [
+                'draft' => $this->story_draft,
+                'notes' => $this->story_notes,
+                'sources' => $this->story_sources,
+                'written_by' => $this->story_written_by,
+                'drafted_at' => $this->story_drafted_at,
+            ],
             'first_seen_at' => $this->first_seen_at,
             'changed_at' => $this->changed_at,
             'removed_at' => $this->removed_at,

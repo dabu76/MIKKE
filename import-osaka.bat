@@ -2,6 +2,7 @@
 rem Collects Osaka City open data (Map Navi Osaka) as candidates for /admin review.
 rem 1. Applies new database migrations.
 rem 2. Reads the CSV files in backend\storage\app\private\osaka if they exist, otherwise downloads them.
+rem 3. Attaches story drafts in backend\database\drafts.
 chcp 65001 >nul
 setlocal
 set "ROOT=%~dp0"
@@ -18,6 +19,10 @@ set "FILES="
 if exist "%DATA%\opendata_1008.csv" set "FILES=%FILES% --file=landmarks=%DATA%\opendata_1008.csv"
 if exist "%DATA%\opendata_1005.csv" set "FILES=%FILES% --file=culture=%DATA%\opendata_1005.csv"
 call "%ROOT%artisan.bat" mikke:import-osaka %FILES% >> "%LOG%" 2>&1
+if errorlevel 1 goto :fail
+
+echo === Attach story drafts ===
+call "%ROOT%artisan.bat" mikke:load-story-drafts >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
 
 type "%LOG%"

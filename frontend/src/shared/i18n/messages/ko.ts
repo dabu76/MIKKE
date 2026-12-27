@@ -120,6 +120,10 @@ const ko: Messages = {
     reviewed: { approved: '올리기로 했습니다', held: '보류했습니다', rejected: '제외했습니다' },
     undo: '되돌리기',
     source: '출처: 오사카시 「맵내비 오사카」 오픈 데이터',
+    storyDraft: '소개글 초안',
+    storyNotes: '확인 메모',
+    storySources: '출처',
+    hasStory: '초안 있음',
   },
   labels: {
     namba: '난바',

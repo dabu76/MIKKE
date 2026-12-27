@@ -160,6 +160,13 @@ export interface PlaceCandidate {
   region: { name: string; slug: string } | null
   distance_m: number | null
   place: { id: string; name: string } | null
+  story: {
+    draft: string
+    notes: string | null
+    sources: { title: string; url: string; license?: string }[]
+    written_by: string | null
+    drafted_at: string | null
+  } | null
   first_seen_at: string
   changed_at: string
   removed_at: string | null

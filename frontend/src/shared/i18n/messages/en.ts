@@ -120,6 +120,10 @@ const en: Messages = {
     reviewed: { approved: 'Marked to feature', held: 'Put on hold', rejected: 'Excluded' },
     undo: 'Undo',
     source: 'Source: Osaka City “Map Navi Osaka” open data',
+    storyDraft: 'Story draft',
+    storyNotes: 'Notes to check',
+    storySources: 'Sources',
+    hasStory: 'Draft ready',
   },
   labels: {
     namba: 'Namba',

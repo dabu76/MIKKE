@@ -120,6 +120,10 @@ const ja = {
     reviewed: { approved: '「紹介する」にしました', held: '保留にしました', rejected: '除外しました' },
     undo: '元に戻す',
     source: '出典: 大阪市「マップナビおおさか」オープンデータ',
+    storyDraft: '紹介文の下書き',
+    storyNotes: '確認メモ',
+    storySources: '出典',
+    hasStory: '下書きあり',
   },
   /** slug ごとの表示名。ここにないものは、APIが返す日本語の名称をそのまま出す。 */
   labels: {} as Record<string, string>,

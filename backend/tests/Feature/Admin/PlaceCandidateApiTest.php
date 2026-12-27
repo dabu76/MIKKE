@@ -102,4 +102,30 @@ class PlaceCandidateApiTest extends PublicApiTestCase
             ->assertJsonPath('data.last_run.status', 'succeeded')
             ->assertJsonPath('data.last_run.fetched_count', 4);
     }
+
+    public function test_story_drafts_are_loaded_and_shown(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'drafts');
+        file_put_contents($file, json_encode([
+            'source' => 'osaka-city',
+            'written_by' => 'test',
+            'drafts' => [
+                ['name' => '通天閣', 'story' => '下書き本文', 'notes' => 'メモ', 'sources' => [['title' => '出典', 'url' => 'https://example.com']]],
+                ['name' => 'ない場所', 'story' => 'x'],
+            ],
+        ]));
+
+        $this->artisan('mikke:load-story-drafts', ['file' => [$file]])
+            ->expectsOutput('Loaded 1 story drafts.')
+            ->expectsOutputToContain('ない場所')
+            ->assertSuccessful();
+
+        $this->actingAs($this->admin);
+        $items = collect($this->getJson('/api/v1/admin/candidates')->json('data'));
+        $this->assertSame('下書き本文', $items->firstWhere('name', '通天閣')['story']['draft']);
+        $this->assertSame('出典', $items->firstWhere('name', '通天閣')['story']['sources'][0]['title']);
+        $this->assertNull($items->firstWhere('name', '難波八阪神社')['story']);
+
+        $this->artisan('mikke:load-story-drafts', ['file' => [$file.'.missing']])->assertFailed();
+    }
 }

@@ -138,6 +138,7 @@ function mapUrl(candidate: PlaceCandidate): string {
         <div class="head">
           <span class="tag" :class="item.change_type">{{ t.admin.change[item.change_type] }}</span>
           <span v-if="item.category" class="category" lang="ja">{{ item.category }}</span>
+          <span v-if="item.story" class="tag story-tag">{{ t.admin.hasStory }}</span>
         </div>
         <h2 lang="ja">{{ item.name }}</h2>
         <p v-if="item.kana" class="kana" lang="ja">{{ item.kana }}</p>
@@ -151,6 +152,22 @@ function mapUrl(candidate: PlaceCandidate): string {
           }}
         </p>
         <p v-if="item.description" class="description" lang="ja">{{ item.description }}</p>
+
+        <details v-if="item.story" class="story" open>
+          <summary>{{ t.admin.storyDraft }}</summary>
+          <p v-if="item.story.written_by" class="by">{{ item.story.written_by }}</p>
+          <div class="draft" lang="ja">{{ item.story.draft }}</div>
+          <p v-if="item.story.notes" class="notes"><strong>{{ t.admin.storyNotes }}:</strong> <span lang="ja">{{ item.story.notes }}</span></p>
+          <div v-if="item.story.sources.length" class="sources">
+            <strong>{{ t.admin.storySources }}</strong>
+            <ul>
+              <li v-for="src in item.story.sources" :key="src.url" lang="ja">
+                <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.title }}</a>
+                <span v-if="src.license" class="license">（{{ src.license }}）</span>
+              </li>
+            </ul>
+          </div>
+        </details>
         <p class="links">
           <a :href="mapUrl(item)" target="_blank" rel="noopener noreferrer">{{ t.admin.openMap }}</a>
           <a v-if="item.url" :href="item.url" target="_blank" rel="noopener noreferrer">{{ t.admin.website }}</a>
@@ -233,12 +250,12 @@ function mapUrl(candidate: PlaceCandidate): string {
   padding: 0;
   list-style: none;
 }
-.list li {
+.list > li {
   padding: 1rem 1.25rem;
   border: 1.5px solid var(--ink);
   background: var(--paper-light);
 }
-.list li.done {
+.list > li.done {
   opacity: 0.6;
 }
 .list p {
@@ -311,6 +328,39 @@ h2 {
 }
 .result {
   font-weight: 700;
+}
+.story {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--ink);
+  background: var(--paper);
+}
+.story summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.story .by,
+.story .license {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.story .draft {
+  margin: 0.5rem 0;
+  white-space: pre-line;
+  line-height: 1.9;
+}
+.story .notes {
+  font-size: 0.875rem;
+}
+.story .sources {
+  font-size: 0.875rem;
+}
+.story ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+.tag.story-tag {
+  border-style: dashed;
 }
 .error {
   color: var(--danger);

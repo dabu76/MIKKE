@@ -34,6 +34,8 @@ class PlaceCandidate extends Model
             'changed_at' => AsPreciseDateTime::class,
             'removed_at' => AsPreciseDateTime::class,
             'reviewed_at' => AsPreciseDateTime::class,
+            'story_sources' => 'array',
+            'story_drafted_at' => AsPreciseDateTime::class,
         ];
     }
 }
