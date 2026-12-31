@@ -20,7 +20,15 @@ async function placesLibrary(): Promise<google.maps.PlacesLibrary> {
 
 const photoRequests = new Map<string, Promise<GooglePhoto | null>>()
 
-/** 場所の1枚目の写真。写真がなければ null。 */
+/** 写真がなかったとき、確かめやすいよう Google が返した内容を添えて投げる。 */
+export class NoGooglePhotoError extends Error {
+  constructor(readonly placeName: string, readonly photoCount: number) {
+    super(`no-photo: ${placeName || '(名前なし)'} / photos=${photoCount}`)
+    this.name = 'NoGooglePhotoError'
+  }
+}
+
+/** 場所の1枚目の写真。写真がなければ NoGooglePhotoError。 */
 export function fetchGooglePhoto(placeId: string, maxWidth = 960): Promise<GooglePhoto | null> {
   const key = `${placeId}:${maxWidth}`
   let request = photoRequests.get(key)
@@ -28,9 +36,9 @@ export function fetchGooglePhoto(placeId: string, maxWidth = 960): Promise<Googl
     request = (async () => {
       const { Place } = await placesLibrary()
       const place = new Place({ id: placeId, requestedLanguage: locale })
-      await place.fetchFields({ fields: ['photos'] })
+      await place.fetchFields({ fields: ['displayName', 'photos'] })
       const photo = place.photos?.[0]
-      if (!photo) return null
+      if (!photo) throw new NoGooglePhotoError(place.displayName ?? '', place.photos?.length ?? -1)
       return {
         url: photo.getURI({ maxWidth }),
         authors: photo.authorAttributions.map((author) => ({ name: author.displayName, uri: author.uri || null })),

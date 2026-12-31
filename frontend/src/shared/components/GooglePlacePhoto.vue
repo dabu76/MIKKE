@@ -2,7 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 
 import { t } from '@/shared/i18n'
-import { fetchGooglePhoto, type GooglePhoto } from '@/shared/utils/googlePlaces'
+import { fetchGooglePhoto, NoGooglePhotoError, type GooglePhoto } from '@/shared/utils/googlePlaces'
 
 /**
  * Google の場所写真。撮影者の表示は規約上必須。
@@ -28,6 +28,7 @@ async function load() {
 }
 
 function describeError(error: unknown): string {
+  if (error instanceof NoGooglePhotoError) return `Google: 「${error.placeName}」 photos=${error.photoCount}`
   if (error instanceof Error) return [error.name, (error as { code?: string }).code, error.message].filter(Boolean).join(' / ')
   return String(error)
 }
