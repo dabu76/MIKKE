@@ -44,17 +44,14 @@ void loadMore()
 
 <style scoped>
 .placeholder {
-  height: clamp(24rem, 62vh, 36rem);
+  height: clamp(24rem, 62vh, 44rem);
 }
+/* 特集カードは幅に合わせて1〜4列。 */
 .collections {
   display: grid;
-  gap: 3.5rem 2.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(2.5rem, 1.5rem + 2.5vw, 4rem) clamp(1.5rem, 1rem + 2vw, 3rem);
   align-items: start;
-  margin-top: 4rem;
-}
-@media (min-width: 800px) {
-  .collections {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  margin-top: var(--space-section);
 }
 </style>

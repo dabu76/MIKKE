@@ -92,7 +92,7 @@ function toggle() {
 .spread {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  height: clamp(24rem, 62vh, 36rem);
+  height: clamp(24rem, 62vh, 44rem);
   margin-right: calc(var(--gutter) * -1);
   margin-left: calc(var(--gutter) * -1);
 }
@@ -107,7 +107,7 @@ function toggle() {
 h1 {
   writing-mode: vertical-rl;
   padding: 1.25rem 0.75rem;
-  font-size: clamp(2rem, 8.4vw, 3.75rem);
+  font-size: clamp(2rem, 1rem + 4.2vw, 5rem);
   line-height: 1.35;
   letter-spacing: 0.06em;
   max-height: 100%;
@@ -119,11 +119,10 @@ h1 {
   margin-top: 1.25rem;
 }
 .lead p {
-  max-width: 34em;
-  font-size: 1.125rem;
+  max-width: 38em;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
 }
 .list {
-  max-width: 48rem;
   margin-top: 1rem;
 }
 @media (min-width: 800px) {
@@ -131,7 +130,7 @@ h1 {
     margin-inline: 0;
   }
   h1 {
-    padding: 0 0 0 2.5rem;
+    padding: 0 0 0 clamp(1.5rem, 3vw, 3.5rem);
   }
   .lead {
     grid-template-columns: minmax(0, 1fr) auto;

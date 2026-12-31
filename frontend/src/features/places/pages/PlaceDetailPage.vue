@@ -68,7 +68,7 @@ watch(() => props.id, reset, { immediate: true })
 
     <section aria-labelledby="stories-heading">
       <h2 id="stories-heading">{{ t.place.stories }}</h2>
-      <ul>
+      <ul class="row-grid">
         <li v-for="content in items" :key="content.id"><ContentRow :content="content" /></li>
       </ul>
       <LoadMore :loading="loading" :failed="failed" :finished="finished" @load="loadMore" />
@@ -97,7 +97,7 @@ header {
 }
 h1 {
   margin-top: 0.25rem;
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
 }
 .description {
   margin-top: 0.5rem;
@@ -121,24 +121,21 @@ dd {
   color: var(--ink-soft);
 }
 .map {
-  height: 20rem;
-  margin-top: 2.5rem;
+  height: clamp(18rem, 40vh, 32rem);
+  margin-top: var(--space-section);
 }
 section {
-  max-width: 48rem;
-  margin-top: 3rem;
+  margin-top: var(--space-section);
 }
 h2 {
   font-size: 1.5rem;
 }
-section li + li {
-  border-top: 1px solid var(--rule);
-}
+
 @media (min-width: 800px) {
   .top {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 1fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
     align-items: center;
   }
   .art {

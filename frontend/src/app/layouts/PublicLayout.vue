@@ -70,19 +70,19 @@ import { t } from '@/shared/i18n'
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding-block: 1rem 0.75rem;
+  padding-block: clamp(0.9rem, 0.5rem + 1vw, 1.5rem) 0.75rem;
 }
 .brand {
   font-family: var(--font-title);
   font-weight: 700;
-  font-size: 1.75rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem);
   line-height: 1;
   letter-spacing: 0.04em;
   text-decoration: none;
 }
 nav {
   display: flex;
-  gap: 1.25rem;
+  gap: clamp(1rem, 0.5rem + 1.5vw, 2rem);
 }
 nav a {
   padding: 0.5rem 0;
@@ -100,7 +100,7 @@ nav a.router-link-exact-active {
   outline: none;
 }
 .site-footer {
-  margin-top: 5rem;
+  margin-top: var(--space-section);
   padding-block: 2rem 3rem;
   font-size: 0.8125rem;
   color: var(--ink-soft);

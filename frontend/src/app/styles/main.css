@@ -1,6 +1,9 @@
 /*
  * MIKKE の基本スタイル。街で配られる2色刷りの小冊子をイメージし、
  * 地域ごとに1色のインク（--area）を割り当てる。モバイル優先。
+ *
+ * レイアウトはリキッド：固定の段階ではなく、画面幅に合わせて
+ * 余白・文字の大きさ・列の数がなめらかに変わる（clamp と auto-fill）。
  */
 *,
 *::before,
@@ -23,9 +26,15 @@
 
   --font-title: 'Kaisei Tokumin', 'Gowun Batang', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
   --font-body: 'Zen Kaku Gothic New', 'IBM Plex Sans KR', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-  --gutter: 1.25rem;
-  --content-width: 1080px;
-  --reading-width: 40rem;
+  /* 画面幅に合わせて伸び縮みする値 */
+  --gutter: clamp(1rem, 0.25rem + 3.2vw, 4rem);
+  --space-section: clamp(2.5rem, 1.25rem + 4vw, 6rem);
+  /* 広い画面でも行が長くなりすぎない上限。これより狭い画面では全幅を使う。 */
+  --content-width: 1760px;
+  /* 本文の1行の長さ（読みやすさのため、ここだけは上限を保つ） */
+  --reading-width: 42rem;
+  /* 記事の行を並べるときの1列の最小幅 */
+  --row-min: 30rem;
 
   /* 管理画面の仮スタイルが参照する */
   --color-border: var(--rule);
@@ -33,6 +42,8 @@
   color: var(--ink);
   background: var(--paper);
   font-family: var(--font-body);
+  /* 文字も画面幅に合わせて少しずつ大きくする（16px〜18px）。rem で書いたものすべてに効く。 */
+  font-size: clamp(1rem, 0.94rem + 0.18vw, 1.125rem);
   line-height: 1.75;
 }
 
@@ -153,4 +164,14 @@ button {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* 記事の行（ContentRow）を並べるリスト。幅が足りれば2列・3列に増える。 */
+.row-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--row-min)), 1fr));
+  column-gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+.row-grid > li {
+  border-bottom: 1px solid var(--rule);
 }

@@ -182,6 +182,10 @@ async function unlink(target: GoogleLinkTarget) {
   padding: 0;
   list-style: none;
 }
+.list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  align-items: start;
+}
 .list > li,
 .linked > li {
   padding: 0.75rem 1rem;

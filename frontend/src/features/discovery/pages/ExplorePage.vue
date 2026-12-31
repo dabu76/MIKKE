@@ -214,14 +214,14 @@ const toggle = (current: string | undefined, slug: string) => (current === slug 
       </ul>
     </div>
 
-    <ul v-else-if="filters.near" class="rows">
+    <ul v-else-if="filters.near" class="rows row-grid">
       <li v-for="item in nearbyContents" :key="item.content.id">
         <ContentRow :content="item.content" :distance-m="item.distance_m" />
       </li>
     </ul>
 
     <template v-else>
-      <ul class="rows">
+      <ul class="rows row-grid">
         <li v-for="content in list.items.value" :key="content.id"><ContentRow :content="content" /></li>
       </ul>
       <p v-if="list.isEmpty.value" class="notice" role="status">
@@ -239,14 +239,14 @@ const toggle = (current: string | undefined, slug: string) => (current === slug 
 
 <style scoped>
 .explore {
-  padding-top: 1rem;
+  padding-top: clamp(0.5rem, 1vw, 1.5rem);
 }
 h1 {
-  font-size: 2.5rem;
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
 }
 .search {
   display: flex;
-  max-width: 34rem;
+  max-width: min(100%, 40rem);
   margin-top: 0.75rem;
 }
 .search input {
@@ -309,10 +309,6 @@ h1 {
   color: var(--ink);
   font-weight: 700;
 }
-.rows {
-  max-width: 48rem;
-}
-.rows li + li,
 .place-list li + li {
   border-top: 1px solid var(--rule);
 }
@@ -355,8 +351,9 @@ h1 {
 @media (min-width: 900px) {
   .map-view {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    gap: 1.5rem;
+    /* 地図を広く、場所の一覧は画面に合わせて 18〜28rem。 */
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 24vw, 28rem);
+    gap: clamp(1.5rem, 2vw, 2.5rem);
   }
   .map {
     position: sticky;

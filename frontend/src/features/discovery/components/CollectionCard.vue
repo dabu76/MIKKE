@@ -45,7 +45,7 @@ function toggle() {
 }
 h2 {
   margin: 1rem 0 0.25rem;
-  font-size: 1.5rem;
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
 }
 .button {
   margin-top: 0.9rem;
