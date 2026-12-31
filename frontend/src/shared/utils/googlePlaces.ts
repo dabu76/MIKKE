@@ -113,3 +113,22 @@ export async function inspectSamplePlace(): Promise<string> {
   const photos = result.includes('"photos"')
   return `Googleplex photos=${photos ? 'yes' : 'no'} (${result.slice(0, 80)})`
 }
+
+/** 確認用：地域（regionCode）を変えると写真が返るか。法令で結果が変わることがあると公式ドキュメントにある。 */
+export async function inspectRegions(placeId: string): Promise<string> {
+  if (!API_KEY) return 'no api key'
+  const results: string[] = []
+  for (const region of ['', 'JP', 'US']) {
+    const query = region ? `?regionCode=${region}` : ''
+    try {
+      const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}${query}`, {
+        headers: { 'X-Goog-Api-Key': API_KEY, 'X-Goog-FieldMask': 'photos' },
+      })
+      const body = await response.text()
+      results.push(`${region || 'default'}=${response.status}/${body.includes('"photos"') ? 'photos' : 'none'}`)
+    } catch (error) {
+      results.push(`${region || 'default'}=error`)
+    }
+  }
+  return `regions: ${results.join(', ')}`
+}

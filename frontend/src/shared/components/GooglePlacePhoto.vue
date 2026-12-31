@@ -2,7 +2,14 @@
 import { onMounted, ref, watch } from 'vue'
 
 import { t } from '@/shared/i18n'
-import { fetchGooglePhoto, inspectGooglePlace, inspectSamplePlace, NoGooglePhotoError, type GooglePhoto } from '@/shared/utils/googlePlaces'
+import {
+  fetchGooglePhoto,
+  inspectGooglePlace,
+  inspectRegions,
+  inspectSamplePlace,
+  NoGooglePhotoError,
+  type GooglePhoto,
+} from '@/shared/utils/googlePlaces'
 
 /**
  * Google の場所写真。撮影者の表示は規約上必須。
@@ -26,7 +33,7 @@ async function load() {
     // 原因を調べるため、API に直接問い合わせた返事も添える。
     const raw =
       error instanceof NoGooglePhotoError
-        ? ` || id: ${props.placeId} || API: ${await inspectGooglePlace(props.placeId)} || ${await inspectSamplePlace()}`
+        ? ` || id: ${props.placeId} || API: ${await inspectGooglePlace(props.placeId)} || ${await inspectSamplePlace()} || ${await inspectRegions(props.placeId)}`
         : ''
     emit('unavailable', describeError(error) + raw)
   }
