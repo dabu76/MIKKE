@@ -40,7 +40,7 @@ const saveError = ref<number | null>(null)
 const decided = ref<Record<number, ReviewDecision>>({})
 /** Google の写真は1日の上限があるため、押したときだけ読み込む。 */
 const googleShown = ref<Record<number, boolean>>({})
-const googleNoPhoto = ref<Record<number, boolean>>({})
+const googleNoPhoto = ref<Record<number, string>>({})
 
 let controller: AbortController | null = null
 
@@ -167,14 +167,17 @@ function mapUrl(candidate: PlaceCandidate): string {
           </figure>
         </div>
         <div v-else-if="item.google_place_id" class="photos">
-          <p v-if="googleNoPhoto[item.id]" class="no-photo">{{ t.admin.noPhoto }}</p>
+          <p v-if="googleNoPhoto[item.id]" class="no-photo">
+            {{ googleNoPhoto[item.id] === 'no-photo' ? t.admin.photoNone : t.admin.photoFailed }}
+            <small v-if="googleNoPhoto[item.id] !== 'no-photo'">{{ googleNoPhoto[item.id] }}</small>
+          </p>
           <GooglePlacePhoto
             v-else-if="googleShown[item.id]"
             :place-id="item.google_place_id"
             :alt="item.name"
             :max-width="640"
             class="google-thumb"
-            @unavailable="googleNoPhoto[item.id] = true"
+            @unavailable="googleNoPhoto[item.id] = $event"
           />
           <button v-else type="button" class="show-photo" @click="googleShown[item.id] = true">{{ t.admin.showPhoto }}</button>
         </div>

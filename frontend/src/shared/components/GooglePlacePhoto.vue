@@ -9,7 +9,8 @@ import { fetchGooglePhoto, type GooglePhoto } from '@/shared/utils/googlePlaces'
  * 写真がない・読み込めないときは何も描かず unavailable を出すので、呼び出し側で代わりの絵を出す。
  */
 const props = defineProps<{ placeId: string; alt: string; maxWidth?: number }>()
-const emit = defineEmits<{ unavailable: [] }>()
+/** reason: 'no-photo'（写真がない）、'image'（画像を表示できない）、それ以外は Google からのエラー文。 */
+const emit = defineEmits<{ unavailable: [reason: string] }>()
 
 const photo = ref<GooglePhoto | null>(null)
 
@@ -17,18 +18,24 @@ async function load() {
   photo.value = null
   try {
     photo.value = await fetchGooglePhoto(props.placeId, props.maxWidth)
+    if (!photo.value) emit('unavailable', 'no-photo')
   } catch (error) {
-    // 原因（キーの制限・1日の上限など）を開発者ツールで確かめられるようにする。
+    // 原因（キーの制限・1日の上限など）を確かめられるよう、エラー文をそのまま渡す。
     console.warn('Google の写真を読み込めませんでした', props.placeId, error)
     photo.value = null
+    emit('unavailable', describeError(error))
   }
-  if (!photo.value) emit('unavailable')
+}
+
+function describeError(error: unknown): string {
+  if (error instanceof Error) return [error.name, (error as { code?: string }).code, error.message].filter(Boolean).join(' / ')
+  return String(error)
 }
 
 function onImageError() {
   console.warn('Google の写真の画像を表示できませんでした', props.placeId)
   photo.value = null
-  emit('unavailable')
+  emit('unavailable', 'image')
 }
 
 onMounted(load)

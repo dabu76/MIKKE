@@ -141,7 +141,8 @@ const ko: Messages = {
     googleLinked: '연결된 장소',
     googleUnlink: '연결 해제',
     showPhoto: '사진 보기',
-    noPhoto: '사진이 없거나 불러오지 못했어요.',
+    photoNone: 'Google에 이 장소 사진이 없어요.',
+    photoFailed: '사진을 불러오지 못했어요. 이유:',
     hasStory: '초안 있음',
   },
   photo: {
