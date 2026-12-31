@@ -131,26 +131,43 @@ class FindPlacePhotos extends Command
             'action' => 'wbgetentities', 'format' => 'json', 'props' => 'claims', 'ids' => implode('|', $ids),
         ])->throw()->json('entities') ?? [];
 
-        $best = null;
+        // 1km 以内の項目を近い順に見て、代表画像（P18）か Commons の分類（P373）の写真を使う。
+        $near = [];
         foreach ($entities as $entity) {
             $coord = $entity['claims']['P625'][0]['mainsnak']['datavalue']['value'] ?? null;
-            $file = $entity['claims']['P18'][0]['mainsnak']['datavalue']['value'] ?? null;
-            if (! is_array($coord) || ! is_string($file)) {
+            if (! is_array($coord)) {
                 continue;
             }
             $distance = $this->distance($place, (float) $coord['latitude'], (float) $coord['longitude']);
-            if ($distance <= 1000 && ($best === null || $distance < $best[1])) {
-                $best = ['File:'.$file, $distance];
+            if ($distance <= 1000) {
+                $near[] = [$entity, $distance];
             }
         }
-        if ($best === null) {
-            return null;
+        usort($near, fn (array $a, array $b): int => $a[1] <=> $b[1]);
+
+        foreach ($near as [$entity]) {
+            $file = $entity['claims']['P18'][0]['mainsnak']['datavalue']['value'] ?? null;
+            if (is_string($file)) {
+                $pages = $this->commonsImages(['titles' => 'File:'.$file]);
+                $photo = $pages === [] ? null : $this->usable($pages[0]);
+                if ($photo !== null) {
+                    return [...$photo, 'via' => 'Wikidata'];
+                }
+            }
+
+            $category = $entity['claims']['P373'][0]['mainsnak']['datavalue']['value'] ?? null;
+            if (is_string($category)) {
+                $photo = $this->bestOf($this->commonsImages([
+                    'generator' => 'categorymembers', 'gcmtype' => 'file', 'gcmlimit' => 50,
+                    'gcmtitle' => 'Category:'.$category,
+                ]));
+                if ($photo !== null) {
+                    return [...$photo, 'via' => 'Wikidata category'];
+                }
+            }
         }
 
-        $pages = $this->commonsImages(['titles' => $best[0]]);
-        $photo = $pages === [] ? null : $this->usable($pages[0]);
-
-        return $photo === null ? null : [...$photo, 'via' => 'Wikidata'];
+        return null;
     }
 
     /** 場所の近くで撮られ、ファイル名に場所の名前が入った Commons の写真を使う。 */
@@ -205,6 +222,21 @@ class FindPlacePhotos extends Command
         }
 
         return $best === null ? null : [...$best[0], 'via' => 'Commons search'];
+    }
+
+    /** 使える写真のうち、大きく横長のものを1枚選ぶ。 */
+    private function bestOf(array $pages): ?array
+    {
+        $best = null;
+        foreach ($pages as $page) {
+            $photo = $this->usable($page);
+            $score = $photo === null ? 0 : $photo['width'] * ($photo['width'] >= $photo['height'] ? 2 : 1);
+            if ($photo !== null && ($best === null || $score > $best[1])) {
+                $best = [$photo, $score];
+            }
+        }
+
+        return $best[0] ?? null;
     }
 
     /** @return list<array<string, mixed>> */

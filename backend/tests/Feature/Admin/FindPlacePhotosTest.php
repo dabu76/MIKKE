@@ -33,6 +33,7 @@ class FindPlacePhotosTest extends PublicApiTestCase
         $commonsPlace = $this->place(['name' => '今宮戎神社', 'location' => new GeoPoint(34.6530, 135.4980)]);
         $noPhoto = $this->place(['name' => '名もない公園']);
         $searchPlace = $this->place(['name' => '空堀商店街', 'location' => new GeoPoint(34.6760, 135.5170)]);
+        $categoryPlace = $this->place(['name' => '大丸心斎橋店', 'location' => new GeoPoint(34.6740, 135.5010)]);
 
         Http::fake(function (Request $request) {
             $url = urldecode($request->url());
@@ -40,7 +41,16 @@ class FindPlacePhotosTest extends PublicApiTestCase
             return match (true) {
                 str_contains($url, 'upload.wikimedia.org') => Http::response(TestImage::png(), 200, ['Content-Type' => 'image/jpeg']),
                 str_contains($url, 'wbsearchentities') && str_contains($url, '通天閣') => Http::response(['search' => [['id' => 'Q1'], ['id' => 'Q2']]]),
+                str_contains($url, 'wbsearchentities') && str_contains($url, '大丸心斎橋店') => Http::response(['search' => [['id' => 'Q3']]]),
                 str_contains($url, 'wbsearchentities') => Http::response(['search' => []]),
+                str_contains($url, 'ids=Q3') => Http::response(['entities' => ['Q3' => ['claims' => [
+                    'P625' => [['mainsnak' => ['datavalue' => ['value' => ['latitude' => 34.6742, 'longitude' => 135.5012]]]]],
+                    'P373' => [['mainsnak' => ['datavalue' => ['value' => 'Daimaru Shinsaibashi']]]],
+                ]]]]),
+                str_contains($url, 'gcmtitle=Category:Daimaru Shinsaibashi') => Http::response(['query' => ['pages' => [
+                    $this->info('File:Daimaru small.jpg', 'CC BY 4.0', 800),
+                    $this->info('File:Daimaru Shinsaibashi.jpg', 'CC BY 4.0', 3000),
+                ]]]),
                 str_contains($url, 'wbgetentities') => Http::response(['entities' => [
                     // 遠すぎる同名の項目は使わない。
                     'Q2' => ['claims' => [
@@ -70,7 +80,7 @@ class FindPlacePhotosTest extends PublicApiTestCase
         });
 
         $this->artisan('mikke:find-place-photos')
-            ->expectsOutput('Places checked: 4, photos saved: 3, not found: 1.')
+            ->expectsOutput('Places checked: 5, photos saved: 4, not found: 1.')
             ->assertSuccessful();
 
         $photo = $wikidataPlace->media()->sole();
@@ -79,6 +89,7 @@ class FindPlacePhotosTest extends PublicApiTestCase
         Storage::disk('public')->assertExists($photo->storage_path);
         $this->assertSame('https://commons.wikimedia.org/wiki/File:今宮戎神社 本殿.jpg', $commonsPlace->media()->sole()->source_url);
         $this->assertSame(0, $noPhoto->media()->count());
+        $this->assertSame('https://commons.wikimedia.org/wiki/File:Daimaru Shinsaibashi.jpg', $categoryPlace->media()->sole()->source_url);
         $this->assertSame('https://commons.wikimedia.org/wiki/File:Karahori shotengai.jpg', $searchPlace->media()->sole()->source_url);
 
         // 2回目は写真のある場所を飛ばす。
