@@ -101,8 +101,15 @@ export async function inspectGooglePlace(placeId: string): Promise<string> {
       headers: { 'X-Goog-Api-Key': API_KEY, 'X-Goog-FieldMask': 'displayName,photos' },
     })
     const body = await response.text()
-    return `HTTP ${response.status}: ${body.replace(/\s+/g, ' ').slice(0, 400)}`
+    return `HTTP ${response.status}: ${body.replace(/\s+/g, ' ').slice(0, 300)}`
   } catch (error) {
     return `fetch failed: ${String(error)}`
   }
+}
+
+/** 確認用：Google の公式ドキュメントの例（Googleplex、写真が必ずある場所）で写真が返るか。 */
+export async function inspectSamplePlace(): Promise<string> {
+  const result = await inspectGooglePlace('ChIJj61dQgK6j4AR4GeTYWZsKWw')
+  const photos = result.includes('"photos"')
+  return `Googleplex photos=${photos ? 'yes' : 'no'} (${result.slice(0, 80)})`
 }
