@@ -107,7 +107,7 @@ function toggle() {
 h1 {
   writing-mode: vertical-rl;
   padding: 1.25rem 0.75rem;
-  font-size: clamp(2rem, 1rem + 4.2vw, 5rem);
+  font-size: 2rem;
   line-height: 1.35;
   letter-spacing: 0.06em;
   max-height: 100%;
@@ -120,7 +120,7 @@ h1 {
 }
 .lead p {
   max-width: 38em;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  font-size: 1.125rem;
 }
 .list {
   margin-top: 1rem;
@@ -130,7 +130,8 @@ h1 {
     margin-inline: 0;
   }
   h1 {
-    padding: 0 0 0 clamp(1.5rem, 3vw, 3.5rem);
+    padding: 0 0 0 2.5rem;
+    font-size: 3.75rem;
   }
   .lead {
     grid-template-columns: minmax(0, 1fr) auto;

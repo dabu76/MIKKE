@@ -43,8 +43,8 @@ const placeName = computed(() => (props.content.regions.length ? null : (props.c
 .row {
   display: grid;
   grid-template-columns: clamp(6.5rem, 30%, 13rem) minmax(0, 1fr);
-  gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
-  padding: clamp(1.1rem, 0.8rem + 0.6vw, 1.5rem) 0;
+  gap: 1.25rem;
+  padding: 1.25rem 0;
   text-decoration: none;
 }
 .art {
@@ -67,7 +67,7 @@ const placeName = computed(() => (props.content.regions.length ? null : (props.c
 }
 h3 {
   margin: 0.1rem 0 0.3rem;
-  font-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.5rem);
+  font-size: 1.25rem;
 }
 .row:hover h3 {
   text-decoration: underline;
@@ -90,6 +90,9 @@ h3 {
 @media (min-width: 720px) {
   .art {
     aspect-ratio: 4 / 3;
+  }
+  h3 {
+    font-size: 1.375rem;
   }
 }
 </style>

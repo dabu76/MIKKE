@@ -97,7 +97,7 @@ header {
 }
 h1 {
   margin-top: 0.25rem;
-  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+  font-size: 2rem;
 }
 .description {
   margin-top: 0.5rem;
@@ -135,7 +135,7 @@ h2 {
   .top {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 1fr);
-    gap: clamp(2rem, 4vw, 4.5rem);
+    gap: 3rem;
     align-items: center;
   }
   .art {
@@ -143,6 +143,9 @@ h2 {
   }
   header {
     margin-top: 0;
+  }
+  h1 {
+    font-size: 2.75rem;
   }
 }
 </style>

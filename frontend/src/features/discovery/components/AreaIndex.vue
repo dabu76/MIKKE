@@ -34,13 +34,13 @@ section {
   margin-top: var(--space-section);
 }
 h2 {
-  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
+  font-size: 1.25rem;
 }
 /* 狭い画面は2列、広がるにつれて4列に。 */
 ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(45%, 9rem), 1fr));
-  gap: clamp(0.75rem, 0.5rem + 1vw, 1.75rem);
+  gap: 1rem;
   margin: 0.75rem 0 1rem;
 }
 a:not(.button) {
@@ -49,7 +49,7 @@ a:not(.button) {
   border-bottom: 0.6rem solid var(--area);
   font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.5rem);
+  font-size: 1.75rem;
   line-height: 1.3;
   text-decoration: none;
 }

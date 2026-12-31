@@ -282,7 +282,7 @@ function mapUrl(candidate: PlaceCandidate): string {
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
-  gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  gap: 1rem;
   align-items: start;
   padding: 0;
   list-style: none;

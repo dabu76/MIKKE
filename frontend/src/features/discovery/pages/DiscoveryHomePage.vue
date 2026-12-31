@@ -50,7 +50,7 @@ void loadMore()
 .collections {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-  gap: clamp(2.5rem, 1.5rem + 2.5vw, 4rem) clamp(1.5rem, 1rem + 2vw, 3rem);
+  gap: 3.5rem 2.5rem;
   align-items: start;
   margin-top: var(--space-section);
 }

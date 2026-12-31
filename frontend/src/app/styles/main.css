@@ -2,8 +2,11 @@
  * MIKKE の基本スタイル。街で配られる2色刷りの小冊子をイメージし、
  * 地域ごとに1色のインク（--area）を割り当てる。モバイル優先。
  *
- * レイアウトはリキッド：固定の段階ではなく、画面幅に合わせて
- * 余白・文字の大きさ・列の数がなめらかに変わる（clamp と auto-fill）。
+ * レイアウトはリキッド：ルートの文字サイズを画面幅から calc で決め、
+ * rem で書いた文字・余白・幅がすべて画面幅に比例して伸び縮みする。
+ *   スマホ（〜767px）: 幅 375px のとき 16px
+ *   PC（768px〜）   : 幅 1440px のとき 16px
+ * 読めなくならないよう、上限と下限だけ決めている（--root-max-sp, --root-min-pc）。
  */
 *,
 *::before,
@@ -26,11 +29,17 @@
 
   --font-title: 'Kaisei Tokumin', 'Gowun Batang', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
   --font-body: 'Zen Kaku Gothic New', 'IBM Plex Sans KR', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-  /* 画面幅に合わせて伸び縮みする値 */
-  --gutter: clamp(1rem, 0.25rem + 3.2vw, 4rem);
-  --space-section: clamp(2.5rem, 1.25rem + 4vw, 6rem);
-  /* 広い画面でも行が長くなりすぎない上限。これより狭い画面では全幅を使う。 */
-  --content-width: 1760px;
+  /* リキッドの基準（デザインの幅と、ルート文字サイズの上限・下限） */
+  --design-sp: 375;
+  --design-pc: 1440;
+  --root-max-sp: 20px;
+  --root-min-pc: 13px;
+
+  /* 余白（rem なので画面幅に比例する） */
+  --gutter: 1.25rem;
+  --space-section: 3.5rem;
+  /* rem で決めるので、画面が広がれば一緒に広がる（実質、常に全幅）。 */
+  --content-width: 110rem;
   /* 本文の1行の長さ（読みやすさのため、ここだけは上限を保つ） */
   --reading-width: 42rem;
   /* 記事の行を並べるときの1列の最小幅 */
@@ -42,9 +51,17 @@
   color: var(--ink);
   background: var(--paper);
   font-family: var(--font-body);
-  /* 文字も画面幅に合わせて少しずつ大きくする（16px〜18px）。rem で書いたものすべてに効く。 */
-  font-size: clamp(1rem, 0.94rem + 0.18vw, 1.125rem);
+  /* 画面幅 ÷ デザインの幅 × 16px。幅が縮めば文字も同じ割合で縮む。 */
+  font-size: min(calc(16 / var(--design-sp) * 100vw), var(--root-max-sp));
   line-height: 1.75;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 2.5rem;
+    --space-section: 5rem;
+    font-size: max(calc(16 / var(--design-pc) * 100vw), var(--root-min-pc));
+  }
 }
 
 /* 地域のインク。--area は塗り、--area-text は文字に使う（紙の上で十分なコントラスト）。 */
@@ -170,7 +187,7 @@ button {
 .row-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--row-min)), 1fr));
-  column-gap: clamp(1.5rem, 3vw, 3.5rem);
+  column-gap: 2.5rem;
 }
 .row-grid > li {
   border-bottom: 1px solid var(--rule);

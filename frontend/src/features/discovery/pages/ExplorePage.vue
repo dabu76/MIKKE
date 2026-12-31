@@ -239,10 +239,10 @@ const toggle = (current: string | undefined, slug: string) => (current === slug 
 
 <style scoped>
 .explore {
-  padding-top: clamp(0.5rem, 1vw, 1.5rem);
+  padding-top: 1rem;
 }
 h1 {
-  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
+  font-size: 2.5rem;
 }
 .search {
   display: flex;
@@ -351,9 +351,8 @@ h1 {
 @media (min-width: 900px) {
   .map-view {
     display: grid;
-    /* 地図を広く、場所の一覧は画面に合わせて 18〜28rem。 */
-    grid-template-columns: minmax(0, 1fr) clamp(18rem, 24vw, 28rem);
-    gap: clamp(1.5rem, 2vw, 2.5rem);
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 2rem;
   }
   .map {
     position: sticky;

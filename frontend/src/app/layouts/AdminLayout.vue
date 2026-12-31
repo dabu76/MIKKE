@@ -72,6 +72,6 @@ async function logout() {
 .admin-main {
   max-width: calc(var(--content-width) + var(--gutter) * 2);
   margin: 0 auto;
-  padding: clamp(1.25rem, 2vw, 2.5rem) var(--gutter);
+  padding: 2rem var(--gutter);
 }
 </style>
