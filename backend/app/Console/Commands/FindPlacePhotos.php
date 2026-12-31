@@ -14,6 +14,7 @@ use Throwable;
  * 写真のない公開中の場所に、自由ライセンスの写真を探して保存する。
  * 1. Wikidata で同じ名前・1km 以内の項目を探し、その代表画像（P18）を使う（いちばん確か）。
  * 2. なければ Wikimedia Commons で、場所の近く（300m）で撮られ、ファイル名に場所の名前が入った写真を使う。
+ * 3. それもなければ Commons を名前で検索し、撮影位置が場所から 500m 以内の写真を使う。
  * 撮影者・ライセンスを一緒に保存し、自由ライセンスでないものは使わない。
  * 例: php artisan mikke:find-place-photos [--limit=20] [--dry-run]
  */
@@ -57,6 +58,9 @@ class FindPlacePhotos extends Command
                 }
                 foreach ($this->nameVariants($place->name) as $name) {
                     $photo ??= $this->fromCommonsNearby($place, $name);
+                }
+                foreach ($this->nameVariants($place->name) as $name) {
+                    $photo ??= $this->fromCommonsSearch($place, $name);
                 }
                 if ($photo === null) {
                     $missing[] = $place->name;
@@ -177,6 +181,30 @@ class FindPlacePhotos extends Command
         }
 
         return $best === null ? null : [...$best[0], 'via' => 'Commons'];
+    }
+
+    /** Commons を名前で全文検索し、撮影位置が 500m 以内の写真だけを使う（位置のない写真は使わない）。 */
+    private function fromCommonsSearch(Place $place, string $name): ?array
+    {
+        $pages = $this->commonsImages([
+            'generator' => 'search', 'gsrnamespace' => 6, 'gsrlimit' => 30, 'gsrsearch' => $name,
+            'prop' => 'imageinfo|coordinates',
+        ]);
+
+        $best = null;
+        foreach ($pages as $page) {
+            $coord = $page['coordinates'][0] ?? null;
+            if ($coord === null || $this->distance($place, (float) $coord['lat'], (float) $coord['lon']) > 500) {
+                continue;
+            }
+            $photo = $this->usable($page);
+            $score = $photo === null ? 0 : $photo['width'] * ($photo['width'] >= $photo['height'] ? 2 : 1);
+            if ($photo !== null && ($best === null || $score > $best[1])) {
+                $best = [$photo, $score];
+            }
+        }
+
+        return $best === null ? null : [...$best[0], 'via' => 'Commons search'];
     }
 
     /** @return list<array<string, mixed>> */

@@ -32,6 +32,7 @@ class FindPlacePhotosTest extends PublicApiTestCase
         $wikidataPlace = $this->place(['name' => '通天閣 本館']);
         $commonsPlace = $this->place(['name' => '今宮戎神社', 'location' => new GeoPoint(34.6530, 135.4980)]);
         $noPhoto = $this->place(['name' => '名もない公園']);
+        $searchPlace = $this->place(['name' => '空堀商店街', 'location' => new GeoPoint(34.6760, 135.5170)]);
 
         Http::fake(function (Request $request) {
             $url = urldecode($request->url());
@@ -58,12 +59,18 @@ class FindPlacePhotosTest extends PublicApiTestCase
                     $this->info('File:今宮戎神社 fair.jpg', 'Fair use'),
                     $this->info('File:今宮戎神社 本殿.jpg', 'CC BY 4.0'),
                 ]]]),
+                str_contains($url, 'gsrsearch=空堀商店街') => Http::response(['query' => ['pages' => [
+                    // 位置のない写真・遠い写真は使わない。
+                    $this->info('File:No coords.jpg'),
+                    [...$this->info('File:Far away.jpg'), 'coordinates' => [['lat' => 35.0, 'lon' => 135.0]]],
+                    [...$this->info('File:Karahori shotengai.jpg'), 'coordinates' => [['lat' => 34.6762, 'lon' => 135.5172]]],
+                ]]]),
                 default => Http::response(['query' => ['pages' => []]]),
             };
         });
 
         $this->artisan('mikke:find-place-photos')
-            ->expectsOutput('Places checked: 3, photos saved: 2, not found: 1.')
+            ->expectsOutput('Places checked: 4, photos saved: 3, not found: 1.')
             ->assertSuccessful();
 
         $photo = $wikidataPlace->media()->sole();
@@ -72,6 +79,7 @@ class FindPlacePhotosTest extends PublicApiTestCase
         Storage::disk('public')->assertExists($photo->storage_path);
         $this->assertSame('https://commons.wikimedia.org/wiki/File:今宮戎神社 本殿.jpg', $commonsPlace->media()->sole()->source_url);
         $this->assertSame(0, $noPhoto->media()->count());
+        $this->assertSame('https://commons.wikimedia.org/wiki/File:Karahori shotengai.jpg', $searchPlace->media()->sole()->source_url);
 
         // 2回目は写真のある場所を飛ばす。
         $this->artisan('mikke:find-place-photos')->expectsOutput('Places checked: 1, photos saved: 0, not found: 1.');
