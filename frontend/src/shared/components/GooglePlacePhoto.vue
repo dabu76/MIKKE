@@ -17,10 +17,18 @@ async function load() {
   photo.value = null
   try {
     photo.value = await fetchGooglePhoto(props.placeId, props.maxWidth)
-  } catch {
+  } catch (error) {
+    // 原因（キーの制限・1日の上限など）を開発者ツールで確かめられるようにする。
+    console.warn('Google の写真を読み込めませんでした', props.placeId, error)
     photo.value = null
   }
   if (!photo.value) emit('unavailable')
+}
+
+function onImageError() {
+  console.warn('Google の写真の画像を表示できませんでした', props.placeId)
+  photo.value = null
+  emit('unavailable')
 }
 
 onMounted(load)
@@ -29,7 +37,8 @@ watch(() => props.placeId, load)
 
 <template>
   <figure v-if="photo" class="google-photo">
-    <img :src="photo.url" :alt="alt" referrerpolicy="no-referrer" @error="emit('unavailable')" />
+    <!-- キーは「このサイトからだけ使える」制限つき。Google がそれを確かめるため、リファラーを送る（no-referrer にしない）。 -->
+    <img :src="photo.url" :alt="alt" @error="onImageError" />
     <figcaption>
       <template v-if="photo.authors.length">
         {{ t.photo.by }}

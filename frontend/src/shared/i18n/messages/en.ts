@@ -141,6 +141,7 @@ const en: Messages = {
     googleLinked: 'Linked places',
     googleUnlink: 'Unlink',
     showPhoto: 'Show photo',
+    noPhoto: 'No photo, or it could not be loaded.',
     hasStory: 'Draft ready',
   },
   photo: {

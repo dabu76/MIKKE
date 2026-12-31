@@ -22,6 +22,7 @@ const progress = ref(0)
 const searchError = ref(false)
 /** 写真は1日の上限があるため、押したときだけ読み込む。 */
 const shown = reactive<Record<string, boolean>>({})
+const noPhoto = reactive<Record<string, boolean>>({})
 
 const key = (target: GoogleLinkTarget) => `${target.kind}:${target.id}`
 const unlinked = computed(() => targets.value.filter((target) => !target.google_place_id))
@@ -130,12 +131,14 @@ async function unlink(target: GoogleLinkTarget) {
       <h2>{{ t.admin.googleLinked }}</h2>
       <ul class="linked">
         <li v-for="target in targets.filter((item) => item.google_place_id)" :key="key(target)">
+          <p v-if="noPhoto[key(target)]" class="no-photo">{{ t.admin.noPhoto }}</p>
           <GooglePlacePhoto
-            v-if="shown[key(target)]"
+            v-else-if="shown[key(target)]"
             :place-id="target.google_place_id!"
             :alt="target.name"
             :max-width="400"
             class="thumb"
+            @unavailable="noPhoto[key(target)] = true"
           />
           <button v-else type="button" class="show-photo" @click="shown[key(target)] = true">{{ t.admin.showPhoto }}</button>
           <div>
@@ -233,6 +236,16 @@ h2 {
 }
 .thumb :deep(img) {
   height: 9rem;
+}
+.no-photo {
+  display: grid;
+  place-items: center;
+  height: 9rem;
+  margin-bottom: 0.4rem;
+  border: 1.5px dashed var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
 }
 .show-photo {
   width: 100%;

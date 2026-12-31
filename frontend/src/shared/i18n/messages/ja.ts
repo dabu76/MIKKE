@@ -141,6 +141,7 @@ const ja = {
     googleLinked: 'つながっている場所',
     googleUnlink: 'つなぎを外す',
     showPhoto: '写真を見る',
+    noPhoto: '写真がないか、読み込めませんでした。',
     hasStory: '下書きあり',
   },
   photo: {
