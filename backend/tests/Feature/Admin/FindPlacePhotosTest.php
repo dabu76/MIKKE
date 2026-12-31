@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Support\GeoPoint;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\Feature\Api\PublicApiTestCase;
+use Tests\Support\TestImage;
+
+class FindPlacePhotosTest extends PublicApiTestCase
+{
+    private function info(string $title, string $license = 'CC BY-SA 4.0', int $width = 2000): array
+    {
+        return ['title' => $title, 'imageinfo' => [[
+            'url' => 'https://upload.wikimedia.org/full.jpg',
+            'thumburl' => 'https://upload.wikimedia.org/thumb.jpg',
+            'descriptionurl' => 'https://commons.wikimedia.org/wiki/'.$title,
+            'mime' => 'image/jpeg', 'width' => $width, 'height' => 1200,
+            'extmetadata' => [
+                'LicenseShortName' => ['value' => $license],
+                'LicenseUrl' => ['value' => 'https://creativecommons.org/licenses/by-sa/4.0'],
+                'Artist' => ['value' => '<a href="x">Hanako</a>'],
+            ],
+        ]]];
+    }
+
+    public function test_finds_photos_from_wikidata_then_commons_nearby(): void
+    {
+        Storage::fake('public');
+        $wikidataPlace = $this->place(['name' => '通天閣']);
+        $commonsPlace = $this->place(['name' => '今宮戎神社', 'location' => new GeoPoint(34.6530, 135.4980)]);
+        $noPhoto = $this->place(['name' => '名もない公園']);
+
+        Http::fake(function (Request $request) {
+            $url = urldecode($request->url());
+
+            return match (true) {
+                str_contains($url, 'upload.wikimedia.org') => Http::response(TestImage::png(), 200, ['Content-Type' => 'image/jpeg']),
+                str_contains($url, 'wbsearchentities') && str_contains($url, '通天閣') => Http::response(['search' => [['id' => 'Q1'], ['id' => 'Q2']]]),
+                str_contains($url, 'wbsearchentities') => Http::response(['search' => []]),
+                str_contains($url, 'wbgetentities') => Http::response(['entities' => [
+                    // 遠すぎる同名の項目は使わない。
+                    'Q2' => ['claims' => [
+                        'P625' => [['mainsnak' => ['datavalue' => ['value' => ['latitude' => 35.0, 'longitude' => 135.0]]]]],
+                        'P18' => [['mainsnak' => ['datavalue' => ['value' => 'Far.jpg']]]],
+                    ]],
+                    'Q1' => ['claims' => [
+                        'P625' => [['mainsnak' => ['datavalue' => ['value' => ['latitude' => 34.6672, 'longitude' => 135.5031]]]]],
+                        'P18' => [['mainsnak' => ['datavalue' => ['value' => 'Tsutenkaku.jpg']]]],
+                    ]],
+                ]]),
+                str_contains($url, 'titles=File:Tsutenkaku.jpg') => Http::response(['query' => ['pages' => [$this->info('File:Tsutenkaku.jpg')]]]),
+                str_contains($url, 'geosearch') && str_contains($url, '34.653|') => Http::response(['query' => ['pages' => [
+                    $this->info('File:Some other shrine.jpg'),
+                    $this->info('File:今宮戎神社 small.jpg', 'CC BY 4.0', 300),
+                    $this->info('File:今宮戎神社 fair.jpg', 'Fair use'),
+                    $this->info('File:今宮戎神社 本殿.jpg', 'CC BY 4.0'),
+                ]]]),
+                default => Http::response(['query' => ['pages' => []]]),
+            };
+        });
+
+        $this->artisan('mikke:find-place-photos')
+            ->expectsOutput('Places checked: 3, photos saved: 2, not found: 1.')
+            ->assertSuccessful();
+
+        $photo = $wikidataPlace->media()->sole();
+        $this->assertSame(['Hanako / Wikimedia Commons', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tsutenkaku.jpg'],
+            [$photo->attribution_text, $photo->license_name, $photo->source_url]);
+        Storage::disk('public')->assertExists($photo->storage_path);
+        $this->assertSame('https://commons.wikimedia.org/wiki/File:今宮戎神社 本殿.jpg', $commonsPlace->media()->sole()->source_url);
+        $this->assertSame(0, $noPhoto->media()->count());
+
+        // 2回目は写真のある場所を飛ばす。
+        $this->artisan('mikke:find-place-photos')->expectsOutput('Places checked: 1, photos saved: 0, not found: 1.');
+    }
+}
