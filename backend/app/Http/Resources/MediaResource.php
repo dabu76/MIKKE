@@ -18,6 +18,7 @@ class MediaResource extends JsonResource
             'attribution' => $this->attribution_text,
             'license_name' => $this->license_name,
             'license_url' => $this->license_url,
+            'source_url' => $this->source_url,
         ];
     }
 }

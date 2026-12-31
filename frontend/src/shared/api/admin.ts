@@ -4,10 +4,12 @@ import type {
   CursorPage,
   DataResponse,
   GoogleLinkTarget,
+  MediaItem,
+  PlacePhotoTarget,
   PlaceCandidate,
   ReviewStatus,
 } from '@/shared/types/api'
-import { ApiError, apiGet, apiPost, toQuery } from './client'
+import { ApiError, apiDelete, apiGet, apiPost, apiUpload, toQuery } from './client'
 
 /** ログイン中の管理者。未ログインなら null。 */
 export async function fetchAdmin(): Promise<AdminProfile | null> {
@@ -55,4 +57,28 @@ export async function fetchGoogleLinkTargets(): Promise<GoogleLinkTarget[]> {
 
 export function linkGooglePlace(target: Pick<GoogleLinkTarget, 'kind' | 'id'>, googlePlaceId: string | null): Promise<unknown> {
   return apiPost('/admin/google-places', { kind: target.kind, id: target.id, google_place_id: googlePlaceId })
+}
+
+export async function fetchPlacePhotoTargets(): Promise<PlacePhotoTarget[]> {
+  return (await apiGet<DataResponse<PlacePhotoTarget[]>>('/admin/place-photos')).data
+}
+
+export interface PhotoUpload {
+  file: File
+  attribution: string
+  license: string
+  sourceUrl?: string
+}
+
+export async function uploadPlacePhoto(placeId: string, upload: PhotoUpload): Promise<MediaItem & { id: number }> {
+  const form = new FormData()
+  form.append('file', upload.file)
+  form.append('attribution', upload.attribution)
+  form.append('license', upload.license)
+  if (upload.sourceUrl) form.append('source_url', upload.sourceUrl)
+  return (await apiUpload<DataResponse<MediaItem & { id: number }>>(`/admin/places/${placeId}/photos`, form)).data
+}
+
+export function deletePlacePhoto(placeId: string, mediaId: number): Promise<void> {
+  return apiDelete(`/admin/places/${placeId}/photos/${mediaId}`)
 }

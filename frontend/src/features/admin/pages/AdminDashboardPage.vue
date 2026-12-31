@@ -69,6 +69,7 @@ const lastRun = computed(() => {
       </dl>
       <div class="links">
         <RouterLink :to="{ name: 'admin-candidates' }" class="button">{{ t.admin.reviewNow }}</RouterLink>
+        <RouterLink :to="{ name: 'admin-place-photos' }" class="button secondary">{{ t.admin.photosTitle }}</RouterLink>
         <RouterLink :to="{ name: 'admin-google-places' }" class="button secondary">{{ t.admin.googleTitle }}</RouterLink>
       </div>
 

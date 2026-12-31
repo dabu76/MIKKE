@@ -43,6 +43,7 @@ export interface MediaItem {
   attribution: string | null
   license_name: string | null
   license_url: string | null
+  source_url?: string | null
 }
 
 export interface Place {
@@ -59,6 +60,8 @@ export interface Place {
   types: Label[]
   /** Google の place_id。写真はこれでブラウザから問い合わせる（保存しない）。 */
   google_place_id?: string | null
+  /** 保存してある写真（撮影者・ライセンスつき）。 */
+  photos?: MediaItem[]
 }
 
 /** コンテンツに付く場所の参照。詳細では全項目（Place）が入る。 */
@@ -209,4 +212,12 @@ export interface GoogleLinkTarget {
   address: string | null
   location: { latitude: number; longitude: number }
   google_place_id: string | null
+}
+
+/** 写真をつける管理画面の1件。 */
+export interface PlacePhotoTarget {
+  id: string
+  name: string
+  region: string | null
+  photos: (MediaItem & { id: number })[]
 }

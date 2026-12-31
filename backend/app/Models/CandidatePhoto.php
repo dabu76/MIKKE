@@ -16,6 +16,12 @@ class CandidatePhoto extends Model
         return $this->belongsTo(PlaceCandidate::class, 'place_candidate_id');
     }
 
+    /** @return BelongsTo<Media, $this> */
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class);
+    }
+
     protected function casts(): array
     {
         return ['fetched_at' => AsPreciseDateTime::class];

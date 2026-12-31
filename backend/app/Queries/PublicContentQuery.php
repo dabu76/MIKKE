@@ -15,7 +15,7 @@ class PublicContentQuery
     {
         return [
             'cover', 'categories', 'regions',
-            'places' => fn ($q) => $q->published()->with(['region', 'types']),
+            'places' => fn ($q) => $q->published()->with(['region', 'types', 'media']),
         ];
     }
 

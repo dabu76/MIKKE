@@ -29,7 +29,7 @@ class PlaceCandidateController extends Controller
         ]);
 
         $query = PlaceCandidate::query()
-            ->with(['region', 'place', 'photos'])
+            ->with(['region', 'place', 'photos.media'])
             ->where('review_status', $filters['review'] ?? 'pending')
             ->when($filters['change'] ?? null, fn ($q, string $change) => $q->where('change_type', $change))
             ->when($request->boolean('near'), fn ($q) => $q->whereNotNull('region_id'))
@@ -82,6 +82,6 @@ class PlaceCandidateController extends Controller
             'reviewed_by' => $undo ? null : $request->user()->id,
         ]);
 
-        return new PlaceCandidateResource($candidate->load(['region', 'place', 'photos']));
+        return new PlaceCandidateResource($candidate->load(['region', 'place', 'photos.media']));
     }
 }

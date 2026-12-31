@@ -6,6 +6,7 @@ import { fetchPlace, fetchPlaceContents } from '@/shared/api/places'
 import ArtFrame from '@/shared/components/ArtFrame.vue'
 import ContentRow from '@/shared/components/ContentRow.vue'
 import GooglePlacePhoto from '@/shared/components/GooglePlacePhoto.vue'
+import StoredPhoto from '@/shared/components/StoredPhoto.vue'
 import LoadMore from '@/shared/components/LoadMore.vue'
 import PageState from '@/shared/components/PageState.vue'
 import PlaceMap from '@/shared/components/PlaceMap.vue'
@@ -37,8 +38,10 @@ watch(() => props.id, reset, { immediate: true })
   <PageState v-if="state !== 'ready' || !place" :state="state === 'ready' ? 'loading' : state" subject="place" @retry="retry" />
   <article v-else :data-area="place.region.slug">
     <div class="top">
+      <!-- 1. 保存してある写真 → 2. Google の写真（保存しない）→ 3. 種類に合わせた絵 -->
+      <StoredPhoto v-if="place.photos?.length" :photo="place.photos[0]!" :alt="place.name" class="art photo" />
       <GooglePlacePhoto
-        v-if="place.google_place_id && hasGoogleMapsKey && !photoUnavailable"
+        v-else-if="place.google_place_id && hasGoogleMapsKey && !photoUnavailable"
         :place-id="place.google_place_id"
         :alt="place.name"
         class="art photo"

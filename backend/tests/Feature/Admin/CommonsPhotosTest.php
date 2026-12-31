@@ -6,8 +6,11 @@ use App\Models\CandidatePhoto;
 use App\Models\Organization;
 use App\Models\PlaceCandidate;
 use App\Models\User;
+use App\Support\GeoPoint;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Api\PublicApiTestCase;
+use Tests\Support\TestImage;
 
 class CommonsPhotosTest extends PublicApiTestCase
 {
@@ -83,5 +86,29 @@ class CommonsPhotosTest extends PublicApiTestCase
         // 取得済みのものは再取得しない。
         $this->artisan('mikke:fetch-commons-photos')->expectsOutput('Photos: 0 ok, 0 not found, 0 not free.');
         $this->assertSame(1, PlaceCandidate::where('name', '通天閣')->sole()->photos()->where('sort_order', 0)->count());
+    }
+
+    public function test_stores_usable_commons_photos_and_attaches_them_to_matched_places(): void
+    {
+        Storage::fake('public');
+        $this->artisan('mikke:fetch-commons-photos')->assertSuccessful();
+        $place = $this->place(['name' => '通天閣', 'location' => new GeoPoint(34.665, 135.501)]);
+        PlaceCandidate::where('name', '通天閣')->update(['place_id' => $place->id]);
+
+        Http::fake(['upload.wikimedia.org/*' => Http::response(TestImage::png(), 200, ['Content-Type' => 'image/png'])]);
+
+        $this->artisan('mikke:store-commons-photos')
+            ->expectsOutput('Stored 2 photos, attached 2 to places, 0 failed.')
+            ->assertSuccessful();
+
+        $this->assertSame(2, CandidatePhoto::whereNotNull('media_id')->count());
+        $photos = $this->getJson("/api/v1/places/{$place->public_id}")->json('data.photos');
+        $this->assertCount(2, $photos);
+        $this->assertSame('Taro & Hanako / Wikimedia Commons', $photos[0]['attribution']);
+        $this->assertSame('CC BY-SA 4.0', $photos[0]['license_name']);
+        $this->assertSame('https://commons.wikimedia.org/wiki/File:a.jpg', $photos[0]['source_url']);
+
+        // 2回目は取り直さない。
+        $this->artisan('mikke:store-commons-photos')->expectsOutput('Stored 0 photos, attached 0 to places, 0 failed.');
     }
 }

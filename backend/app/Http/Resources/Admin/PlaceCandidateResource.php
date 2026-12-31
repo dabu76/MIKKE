@@ -5,6 +5,7 @@ namespace App\Http\Resources\Admin;
 use App\Models\PlaceCandidate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 /** @mixin PlaceCandidate */
 class PlaceCandidateResource extends JsonResource
@@ -39,7 +40,8 @@ class PlaceCandidateResource extends JsonResource
             ],
             // 表示してよい写真だけ。ライセンスと撮影者は必ず一緒に表示する。
             'photos' => $this->photos->where('status', 'ok')->values()->map(fn ($photo): array => [
-                'thumb_url' => $photo->thumb_url,
+                // 保存済みなら自前のファイルを使う。
+                'thumb_url' => $photo->media ? Storage::disk($photo->media->storage_disk)->url($photo->media->storage_path) : $photo->thumb_url,
                 'page_url' => $photo->page_url,
                 'width' => $photo->width,
                 'height' => $photo->height,

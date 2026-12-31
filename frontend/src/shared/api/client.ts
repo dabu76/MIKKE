@@ -61,6 +61,27 @@ export async function apiPost<T>(path: string, data?: object): Promise<T> {
   return body as T
 }
 
+/** 管理者向けのファイル送信（multipart）。 */
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+    body: form,
+  })
+  const body = await parseBody(response)
+  if (!response.ok) throw new ApiError(response.status, body)
+  return body as T
+}
+
+/** 管理者向けの削除。 */
+export async function apiDelete(path: string): Promise<void> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method: 'DELETE',
+    headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+  })
+  if (!response.ok) throw new ApiError(response.status, await parseBody(response))
+}
+
 /** 未指定・空文字の項目を除いてクエリ文字列を作る（例: "?limit=20"）。 */
 export function toQuery(params: object): string {
   const query = new URLSearchParams()

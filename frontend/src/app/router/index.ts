@@ -80,6 +80,11 @@ const router = createRouter({
           component: () => import('@/features/admin/pages/AdminCandidatesPage.vue'),
         },
         {
+          path: 'place-photos',
+          name: 'admin-place-photos',
+          component: () => import('@/features/admin/pages/AdminPlacePhotosPage.vue'),
+        },
+        {
           path: 'google-places',
           name: 'admin-google-places',
           component: () => import('@/features/admin/pages/AdminGooglePlacesPage.vue'),

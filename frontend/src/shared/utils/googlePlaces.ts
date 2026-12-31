@@ -1,6 +1,6 @@
 import { locale } from '@/shared/i18n'
 
-import { API_KEY, hasGoogleMapsKey, loadGoogleMaps } from './googleMaps'
+import { hasGoogleMapsKey, loadGoogleMaps } from './googleMaps'
 
 /**
  * Google Places（ブラウザ側）。写真などの内容は規約上保存できないため、表示のたびに問い合わせる。
@@ -88,47 +88,4 @@ function distanceM(a: google.maps.LatLngLiteral, b: google.maps.LatLngLiteral): 
   const dLng = (b.lng - a.lng) * rad
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2
   return 2 * 6371000 * Math.asin(Math.sqrt(h))
-}
-
-/**
- * 確認用：Places API (New) に直接問い合わせ、返ってきた内容をそのまま返す。
- * 地図ライブラリを通すと Google の返事の中身が見えないため、写真がないときの原因調べに使う。
- */
-export async function inspectGooglePlace(placeId: string): Promise<string> {
-  if (!API_KEY) return 'no api key'
-  try {
-    const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
-      headers: { 'X-Goog-Api-Key': API_KEY, 'X-Goog-FieldMask': 'displayName,photos' },
-    })
-    const body = await response.text()
-    return `HTTP ${response.status}: ${body.replace(/\s+/g, ' ').slice(0, 300)}`
-  } catch (error) {
-    return `fetch failed: ${String(error)}`
-  }
-}
-
-/** 確認用：Google の公式ドキュメントの例（Googleplex、写真が必ずある場所）で写真が返るか。 */
-export async function inspectSamplePlace(): Promise<string> {
-  const result = await inspectGooglePlace('ChIJj61dQgK6j4AR4GeTYWZsKWw')
-  const photos = result.includes('"photos"')
-  return `Googleplex photos=${photos ? 'yes' : 'no'} (${result.slice(0, 80)})`
-}
-
-/** 確認用：地域（regionCode）を変えると写真が返るか。法令で結果が変わることがあると公式ドキュメントにある。 */
-export async function inspectRegions(placeId: string): Promise<string> {
-  if (!API_KEY) return 'no api key'
-  const results: string[] = []
-  for (const region of ['', 'JP', 'US']) {
-    const query = region ? `?regionCode=${region}` : ''
-    try {
-      const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}${query}`, {
-        headers: { 'X-Goog-Api-Key': API_KEY, 'X-Goog-FieldMask': 'photos' },
-      })
-      const body = await response.text()
-      results.push(`${region || 'default'}=${response.status}/${body.includes('"photos"') ? 'photos' : 'none'}`)
-    } catch (error) {
-      results.push(`${region || 'default'}=error`)
-    }
-  }
-  return `regions: ${results.join(', ')}`
 }

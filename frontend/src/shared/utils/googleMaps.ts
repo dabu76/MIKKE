@@ -4,7 +4,7 @@ import { locale } from '@/shared/i18n'
  * Google Maps JavaScript API の読み込み。キーは frontend/.env.local に書く（Git管理外）。
  * ブラウザに渡る値なので、Google Cloud側で「HTTPリファラー」と「Maps JavaScript API」「Places API (New)」に制限すること。
  */
-export const API_KEY: string | undefined = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || undefined
+const API_KEY: string | undefined = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || undefined
 
 /** マーカー表示に必要な地図ID。未設定時はGoogleが用意するテスト用IDを使う。 */
 export const GOOGLE_MAP_ID: string = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID'

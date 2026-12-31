@@ -20,6 +20,8 @@ class PlaceResource extends JsonResource
             ],
             'region' => new LabelResource($this->region),
             'types' => LabelResource::collection($this->types),
+            // 保存してある写真（撮影者・ライセンスつき）。読み込んだときだけ出す。
+            'photos' => MediaResource::collection($this->whenLoaded('media')),
             // 写真はこの ID でブラウザから Google に問い合わせる（保存はしない）。
             'google_place_id' => $this->google_place_id,
         ];

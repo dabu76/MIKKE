@@ -13,7 +13,7 @@ class PublicPlaceQuery
     public function paginate(int $limit, ?string $pattern, ?string $category, ?string $region): CursorPaginator
     {
         return Place::query()->published()
-            ->with(['region', 'types'])
+            ->with(['region', 'types', 'media'])
             ->when($pattern, fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->whereLike('name', $pattern)
                 ->orWhereLike('description', $pattern)
@@ -31,7 +31,7 @@ class PublicPlaceQuery
     public function find(string $publicId): Place
     {
         return Place::query()->published()
-            ->with(['region', 'types'])
+            ->with(['region', 'types', 'media'])
             ->where('public_id', $publicId)
             ->firstOrFail();
     }
