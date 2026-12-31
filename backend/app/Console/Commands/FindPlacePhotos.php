@@ -51,7 +51,13 @@ class FindPlacePhotos extends Command
         $missing = [];
         foreach ($places as $place) {
             try {
-                $photo = $this->fromWikidata($place) ?? $this->fromCommonsNearby($place);
+                $photo = null;
+                foreach ($this->nameVariants($place->name) as $name) {
+                    $photo ??= $this->fromWikidata($place, $name);
+                }
+                foreach ($this->nameVariants($place->name) as $name) {
+                    $photo ??= $this->fromCommonsNearby($place, $name);
+                }
                 if ($photo === null) {
                     $missing[] = $place->name;
 
@@ -88,11 +94,30 @@ class FindPlacePhotos extends Command
     }
 
     /** Wikidata で同じ名前の項目を探し、1km 以内にあるものの代表画像を使う。 */
-    private function fromWikidata(Place $place): ?array
+    /**
+     * 検索に使う名前の候補。「立花通り（オレンジストリート）」→ 立花通り・オレンジストリート、
+     * 「あみだ池大黒 本店」→ あみだ池大黒 のように、括弧・本店などを外したものも試す。
+     *
+     * @return list<string>
+     */
+    private function nameVariants(string $name): array
+    {
+        $variants = [trim($name)];
+        $base = trim(preg_replace('/[（(].*?[）)]/u', '', $name));
+        $variants[] = $base;
+        if (preg_match_all('/[（(](.+?)[）)]/u', $name, $m)) {
+            array_push($variants, ...array_map('trim', $m[1]));
+        }
+        $variants[] = trim(preg_replace('/[\s　]*(本店|本館|店)$/u', '', $base));
+
+        return array_values(array_unique(array_filter($variants, fn (string $v): bool => mb_strlen($v) >= 2)));
+    }
+
+    private function fromWikidata(Place $place, string $name): ?array
     {
         $ids = collect($this->http()->get(self::WIKIDATA, [
             'action' => 'wbsearchentities', 'format' => 'json', 'type' => 'item',
-            'language' => 'ja', 'uselang' => 'ja', 'limit' => 7, 'search' => $place->name,
+            'language' => 'ja', 'uselang' => 'ja', 'limit' => 7, 'search' => $name,
         ])->throw()->json('search') ?? [])->pluck('id')->filter()->all();
         if ($ids === []) {
             return null;
@@ -125,9 +150,9 @@ class FindPlacePhotos extends Command
     }
 
     /** 場所の近くで撮られ、ファイル名に場所の名前が入った Commons の写真を使う。 */
-    private function fromCommonsNearby(Place $place): ?array
+    private function fromCommonsNearby(Place $place, string $name): ?array
     {
-        $name = $this->normalize(preg_replace('/[（(].*?[）)]/u', '', $place->name));
+        $name = $this->normalize($name);
         if (mb_strlen($name) < 2) {
             return null;
         }

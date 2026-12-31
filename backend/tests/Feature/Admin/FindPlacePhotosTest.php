@@ -29,7 +29,7 @@ class FindPlacePhotosTest extends PublicApiTestCase
     public function test_finds_photos_from_wikidata_then_commons_nearby(): void
     {
         Storage::fake('public');
-        $wikidataPlace = $this->place(['name' => '通天閣']);
+        $wikidataPlace = $this->place(['name' => '通天閣 本館']);
         $commonsPlace = $this->place(['name' => '今宮戎神社', 'location' => new GeoPoint(34.6530, 135.4980)]);
         $noPhoto = $this->place(['name' => '名もない公園']);
 
