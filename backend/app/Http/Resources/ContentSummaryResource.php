@@ -11,7 +11,9 @@ class ContentSummaryResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $cover = $this->cover->first();
+        // カバーがない話は、取り上げている場所の保存済み写真を代わりに使う（撮影者・ライセンスつき）。
+        $cover = $this->cover->first()
+            ?? $this->places->first(fn (Place $place): bool => $place->relationLoaded('media') && $place->media->isNotEmpty())?->media->first();
 
         return [
             'id' => $this->public_id,

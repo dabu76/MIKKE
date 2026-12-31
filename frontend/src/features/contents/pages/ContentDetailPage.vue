@@ -25,7 +25,7 @@ const credit = (media: MediaItem) => [media.attribution, media.license_name].fil
   <PageState v-if="state !== 'ready' || !content" :state="state === 'ready' ? 'loading' : state" subject="content" @retry="retry" />
   <article v-else :data-area="region?.slug">
     <div class="visual">
-      <ArtFrame :media="content.cover" :motif="motifForContent(content)" class="hero" />
+      <ArtFrame :media="content.cover" :motif="motifForContent(content)" :credit="false" class="hero" />
       <p v-if="content.cover && credit(content.cover)" class="credit" lang="ja">{{ credit(content.cover) }}</p>
     </div>
 

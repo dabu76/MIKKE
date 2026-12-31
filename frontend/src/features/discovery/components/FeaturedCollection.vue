@@ -72,6 +72,7 @@ function toggle() {
         <ArtFrame
           v-for="content in panels"
           :key="content.id"
+          :media="content.cover"
           :motif="motifForContent(content)"
           :data-area="regionOfContent(content)?.slug"
         />

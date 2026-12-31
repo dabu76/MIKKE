@@ -23,7 +23,11 @@ function toggle() {
 
 <template>
   <article class="card" :data-area="regionOfContent(collection.lead_content)?.slug">
-    <ArtFrame :media="collection.cover" :motif="motifForContent(collection.lead_content)" class="art" />
+    <ArtFrame
+      :media="collection.cover ?? collection.lead_content.cover"
+      :motif="motifForContent(collection.lead_content)"
+      class="art"
+    />
     <h2 lang="ja">{{ collection.title }}</h2>
     <p v-if="collection.summary" lang="ja">{{ collection.summary }}</p>
     <ExpandButton :open="open" :controls="listId" :title="collection.title" @toggle="toggle" />

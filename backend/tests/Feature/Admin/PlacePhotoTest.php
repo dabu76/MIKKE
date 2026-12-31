@@ -84,4 +84,19 @@ class PlacePhotoTest extends PublicApiTestCase
         $this->assertSame(0, Media::count());
         $this->assertSame([], $this->getJson("/api/v1/places/{$place->public_id}")->json('data.photos'));
     }
+
+    public function test_stories_without_a_cover_use_the_place_photo(): void
+    {
+        $place = $this->place(['name' => '難波八阪神社']);
+        $content = $this->content(['title' => '獅子の口'], $place);
+        $this->assertNull($this->getJson("/api/v1/contents/{$content->public_id}")->json('data.cover'));
+
+        $this->actingAs($this->admin);
+        $this->upload($place->public_id)->assertCreated();
+
+        $cover = $this->getJson("/api/v1/contents/{$content->public_id}")->json('data.cover');
+        $this->assertSame('조호성', $cover['attribution']);
+        $this->assertStringStartsWith('/storage/places/', $cover['url']);
+        $this->assertSame('조호성', $this->getJson('/api/v1/contents')->json('data.0.cover.attribution'));
+    }
 }
