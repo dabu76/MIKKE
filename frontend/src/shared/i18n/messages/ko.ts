@@ -140,6 +140,7 @@ const ko: Messages = {
     googleNotFound: 'Google에서 찾지 못했습니다.',
     googleLinked: '연결된 장소',
     googleUnlink: '연결 해제',
+    showPhoto: '사진 보기',
     hasStory: '초안 있음',
   },
   photo: {

@@ -140,6 +140,7 @@ const en: Messages = {
     googleNotFound: 'Not found on Google.',
     googleLinked: 'Linked places',
     googleUnlink: 'Unlink',
+    showPhoto: 'Show photo',
     hasStory: 'Draft ready',
   },
   photo: {

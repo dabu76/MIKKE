@@ -140,6 +140,7 @@ const ja = {
     googleNotFound: 'Google で見つかりませんでした。',
     googleLinked: 'つながっている場所',
     googleUnlink: 'つなぎを外す',
+    showPhoto: '写真を見る',
     hasStory: '下書きあり',
   },
   photo: {

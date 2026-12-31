@@ -38,6 +38,8 @@ const saving = ref<number | null>(null)
 const saveError = ref<number | null>(null)
 /** 判断した直後の候補。一覧からは消さずに「元に戻す」を出す。 */
 const decided = ref<Record<number, ReviewDecision>>({})
+/** Google の写真は1日の上限があるため、押したときだけ読み込む。 */
+const googleShown = ref<Record<number, boolean>>({})
 
 let controller: AbortController | null = null
 
@@ -164,7 +166,14 @@ function mapUrl(candidate: PlaceCandidate): string {
           </figure>
         </div>
         <div v-else-if="item.google_place_id" class="photos">
-          <GooglePlacePhoto :place-id="item.google_place_id" :alt="item.name" :max-width="640" class="google-thumb" />
+          <GooglePlacePhoto
+            v-if="googleShown[item.id]"
+            :place-id="item.google_place_id"
+            :alt="item.name"
+            :max-width="640"
+            class="google-thumb"
+          />
+          <button v-else type="button" class="show-photo" @click="googleShown[item.id] = true">{{ t.admin.showPhoto }}</button>
         </div>
         <p v-if="item.kana" class="kana" lang="ja">{{ item.kana }}</p>
         <p v-if="item.address" lang="ja">{{ item.address }}</p>
@@ -371,6 +380,13 @@ h2 {
   height: 12rem;
   object-fit: cover;
   border: 1.5px solid var(--ink);
+}
+.show-photo {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1.5px dashed var(--ink);
+  background: var(--paper);
+  font-weight: 700;
 }
 .google-thumb {
   width: min(20rem, 80%);
