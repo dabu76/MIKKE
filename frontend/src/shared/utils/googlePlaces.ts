@@ -1,6 +1,6 @@
 import { locale } from '@/shared/i18n'
 
-import { hasGoogleMapsKey, loadGoogleMaps } from './googleMaps'
+import { API_KEY, hasGoogleMapsKey, loadGoogleMaps } from './googleMaps'
 
 /**
  * Google Places（ブラウザ側）。写真などの内容は規約上保存できないため、表示のたびに問い合わせる。
@@ -88,4 +88,21 @@ function distanceM(a: google.maps.LatLngLiteral, b: google.maps.LatLngLiteral): 
   const dLng = (b.lng - a.lng) * rad
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2
   return 2 * 6371000 * Math.asin(Math.sqrt(h))
+}
+
+/**
+ * 確認用：Places API (New) に直接問い合わせ、返ってきた内容をそのまま返す。
+ * 地図ライブラリを通すと Google の返事の中身が見えないため、写真がないときの原因調べに使う。
+ */
+export async function inspectGooglePlace(placeId: string): Promise<string> {
+  if (!API_KEY) return 'no api key'
+  try {
+    const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+      headers: { 'X-Goog-Api-Key': API_KEY, 'X-Goog-FieldMask': 'displayName,photos' },
+    })
+    const body = await response.text()
+    return `HTTP ${response.status}: ${body.replace(/\s+/g, ' ').slice(0, 400)}`
+  } catch (error) {
+    return `fetch failed: ${String(error)}`
+  }
 }
