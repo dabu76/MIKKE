@@ -33,3 +33,6 @@ backend-setup.log
 backend-tools/php/
 backend-tools/php.zip
 backend-tools/php-version.txt
+
+# PC 専用の一回きりの切り替え用（実行中に Git が書き換えないよう管理外）
+switch-to-main.bat
