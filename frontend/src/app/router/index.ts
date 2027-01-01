@@ -85,6 +85,17 @@ const router = createRouter({
           component: () => import('@/features/admin/pages/AdminPlacePhotosPage.vue'),
         },
         {
+          path: 'contents',
+          name: 'admin-contents',
+          component: () => import('@/features/admin/pages/AdminContentsPage.vue'),
+        },
+        {
+          path: 'contents/:id',
+          name: 'admin-content-edit',
+          component: () => import('@/features/admin/pages/AdminContentEditPage.vue'),
+          props: true,
+        },
+        {
           path: 'google-places',
           name: 'admin-google-places',
           component: () => import('@/features/admin/pages/AdminGooglePlacesPage.vue'),

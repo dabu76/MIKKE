@@ -221,3 +221,36 @@ export interface PlacePhotoTarget {
   region: string | null
   photos: (MediaItem & { id: number })[]
 }
+
+export type ContentStatus = 'draft' | 'published' | 'archived'
+
+/** 管理画面の記事一覧の1行。 */
+export interface AdminContentRow {
+  id: string
+  title: string
+  status: ContentStatus
+  places: string[]
+  paragraph_count: number
+  source_count: number
+  updated_at: string | null
+}
+
+export interface AdminContentSource {
+  title: string
+  url: string | null
+}
+
+/** 管理画面で編集する記事。 */
+export interface AdminContentDetail {
+  id: string
+  title: string
+  summary: string | null
+  status: ContentStatus
+  paragraphs: string[]
+  sources: AdminContentSource[]
+  places: { id: string; name: string }[]
+  first_published_at: string | null
+  last_published_at: string | null
+}
+
+export type AdminContentInput = Pick<AdminContentDetail, 'title' | 'summary' | 'status' | 'paragraphs' | 'sources'>

@@ -61,6 +61,18 @@ export async function apiPost<T>(path: string, data?: object): Promise<T> {
   return body as T
 }
 
+/** 管理者向けの上書き保存（PUT）。 */
+export async function apiPut<T>(path: string, data: object): Promise<T> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method: 'PUT',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+    body: JSON.stringify(data),
+  })
+  const body = await parseBody(response)
+  if (!response.ok) throw new ApiError(response.status, body)
+  return body as T
+}
+
 /** 管理者向けのファイル送信（multipart）。 */
 export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {

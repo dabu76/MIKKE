@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Content;
 use App\Models\Organization;
+use App\Models\Place;
 use App\Models\PlaceCandidate;
 use App\Models\User;
 use App\Support\GeoPoint;
@@ -127,5 +129,52 @@ class PlaceCandidateApiTest extends PublicApiTestCase
         $this->assertNull($items->firstWhere('name', '難波八阪神社')['story']);
 
         $this->artisan('mikke:load-story-drafts', ['file' => [$file.'.missing']])->assertFailed();
+    }
+
+    public function test_approving_publishes_the_candidate_as_a_place_with_its_story(): void
+    {
+        $this->actingAs($this->admin);
+        $tower = PlaceCandidate::where('name', '通天閣')->sole();
+        $tower->update([
+            'story_draft' => "一段落目。二文目。\n\n二段落目。",
+            'story_sources' => [['title' => '大阪市「通天閣」', 'url' => 'https://www.city.osaka.lg.jp/']],
+        ]);
+
+        $this->postJson("/api/v1/admin/candidates/{$tower->id}/review", ['decision' => 'approved'])->assertOk();
+        $place = $tower->fresh()->place;
+        $this->assertNotNull($place);
+        $this->assertSame('通天閣', $place->name);
+
+        $detail = $this->getJson("/api/v1/places/{$place->public_id}")->assertOk()->json('data');
+        $this->assertSame('namba', $detail['region']['slug']);
+        $stories = $this->getJson("/api/v1/places/{$place->public_id}/contents")->assertOk()->json('data');
+        $this->assertSame(['通天閣'], array_column($stories, 'title'));
+        $this->assertSame('一段落目。', $stories[0]['summary']);
+
+        // もう一度採用しても、場所も記事も増えない。
+        $this->postJson("/api/v1/admin/candidates/{$tower->id}/review", ['decision' => 'approved'])->assertOk();
+        $this->assertSame(1, Place::where('name', '通天閣')->count());
+        $this->assertSame(1, Content::where('title', '通天閣')->count());
+
+        // 既存の場所と対応している候補は、新しい場所を作らない。
+        $shrine = PlaceCandidate::where('name', '難波八阪神社')->sole();
+        $this->postJson("/api/v1/admin/candidates/{$shrine->id}/review", ['decision' => 'approved'])->assertOk();
+        $this->assertSame(1, Place::where('name', '難波八阪神社')->count());
+    }
+
+    public function test_the_publish_command_uses_the_curated_list_and_skips_candidates_outside_the_areas(): void
+    {
+        $far = PlaceCandidate::whereNull('region_id')->value('name');
+        $file = tempnam(sys_get_temp_dir(), 'curation');
+        file_put_contents($file, json_encode(['names' => ['通天閣', $far, 'ない候補']]));
+
+        $this->artisan('mikke:publish-candidates', ['file' => [$file]])
+            ->expectsOutput('Candidate not found: ない候補')
+            ->expectsOutput('Published 1 places, skipped 1.')
+            ->assertSuccessful();
+
+        $this->assertSame('approved', PlaceCandidate::where('name', '通天閣')->value('review_status'));
+        $this->assertTrue(Place::where('name', '通天閣')->exists());
+        $this->assertFalse(Place::where('name', $far)->exists());
     }
 }

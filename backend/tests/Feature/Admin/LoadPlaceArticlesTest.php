@@ -29,11 +29,13 @@ class LoadPlaceArticlesTest extends PublicApiTestCase
             ['place' => '黒門市場', 'title' => '消えた寺の門', 'summary' => '概要',
                 'paragraphs' => ['本文'], 'sources' => []],
             ['place' => 'ない場所', 'title' => 'x', 'summary' => 'x', 'paragraphs' => ['x'], 'sources' => []],
+            ['places' => ['法善寺', '黒門市場'], 'title' => '地域の記事', 'summary' => '概要',
+                'paragraphs' => ['本文'], 'sources' => []],
         ]);
 
         $this->artisan('mikke:load-place-articles', ['file' => [$file]])
             ->expectsOutput('Place not found: ない場所')
-            ->expectsOutput('Articles: 1 updated, 1 created.')
+            ->expectsOutput('Articles: 1 updated, 2 created.')
             ->assertSuccessful();
 
         $detail = $this->getJson("/api/v1/contents/{$existing->public_id}")->assertOk()->json('data');
@@ -45,19 +47,23 @@ class LoadPlaceArticlesTest extends PublicApiTestCase
         $this->assertSame([$other->id], $created->places()->pluck('places.id')->all());
         $this->getJson("/api/v1/contents/{$created->public_id}")->assertOk();
 
+        $region = Content::where('title', '地域の記事')->sole();
+        $this->assertEqualsCanonicalizing([$place->id, $other->id], $region->places()->pluck('places.id')->all());
+
         // 2回目は同じ結果（重複しない）。
-        $this->artisan('mikke:load-place-articles', ['file' => [$file]])->expectsOutput('Articles: 2 updated, 0 created.');
+        $this->artisan('mikke:load-place-articles', ['file' => [$file]])->expectsOutput('Articles: 3 updated, 0 created.');
         $this->assertSame(3, $existing->sections()->count());
     }
 
     public function test_the_bundled_articles_file_is_valid(): void
     {
         $data = json_decode(file_get_contents(database_path('articles/osaka-place-articles.json')), true, flags: JSON_THROW_ON_ERROR);
-        $this->assertCount(19, $data['articles']);
+        $this->assertCount(23, $data['articles']);
         foreach ($data['articles'] as $article) {
-            $this->assertNotEmpty($article['title']);
-            $this->assertGreaterThanOrEqual(6, count($article['paragraphs']), $article['place']);
-            $this->assertNotEmpty($article['sources'], $article['place']);
+            $label = $article['title'];
+            $this->assertTrue(isset($article['place']) || isset($article['places']), $label);
+            $this->assertGreaterThanOrEqual(6, count($article['paragraphs']), $label);
+            $this->assertNotEmpty($article['sources'], $label);
         }
     }
 }

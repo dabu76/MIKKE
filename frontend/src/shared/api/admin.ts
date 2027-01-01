@@ -1,4 +1,7 @@
 import type {
+  AdminContentDetail,
+  AdminContentInput,
+  AdminContentRow,
   AdminProfile,
   CandidateSummary,
   CursorPage,
@@ -9,7 +12,7 @@ import type {
   PlaceCandidate,
   ReviewStatus,
 } from '@/shared/types/api'
-import { ApiError, apiDelete, apiGet, apiPost, apiUpload, toQuery } from './client'
+import { ApiError, apiDelete, apiGet, apiPost, apiPut, apiUpload, toQuery } from './client'
 
 /** ログイン中の管理者。未ログインなら null。 */
 export async function fetchAdmin(): Promise<AdminProfile | null> {
@@ -81,4 +84,16 @@ export async function uploadPlacePhoto(placeId: string, upload: PhotoUpload): Pr
 
 export function deletePlacePhoto(placeId: string, mediaId: number): Promise<void> {
   return apiDelete(`/admin/places/${placeId}/photos/${mediaId}`)
+}
+
+export async function fetchAdminContents(): Promise<AdminContentRow[]> {
+  return (await apiGet<DataResponse<AdminContentRow[]>>('/admin/contents')).data
+}
+
+export async function fetchAdminContent(id: string): Promise<AdminContentDetail> {
+  return (await apiGet<DataResponse<AdminContentDetail>>(`/admin/contents/${id}`)).data
+}
+
+export async function saveAdminContent(id: string, input: AdminContentInput): Promise<AdminContentDetail> {
+  return (await apiPut<DataResponse<AdminContentDetail>>(`/admin/contents/${id}`, input)).data
 }

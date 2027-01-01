@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use JsonException;
 
 /**
- * database/articles/*.json の場所ごとの記事を反映する。
+ * database/articles/*.json の場所・地域の記事を反映する。
  * 同じ題の記事があれば本文・概要・出典を差し替え、なければその場所の記事として新しく作る（公開状態）。
  * 何度実行しても同じ結果になる。
  * 例: php artisan mikke:load-place-articles
@@ -37,13 +37,17 @@ class LoadPlaceArticles extends Command
             }
 
             foreach ($data['articles'] ?? [] as $article) {
-                $place = Place::where('name', $article['place'])->orderBy('id')->first();
-                if ($place === null) {
-                    $missing[] = $article['place'];
-
+                // 場所ひとつの記事は place、地域の記事は places（複数）で書く。
+                $names = $article['places'] ?? [$article['place']];
+                $places = [];
+                foreach ($names as $name) {
+                    $place = Place::where('name', $name)->orderBy('id')->first();
+                    $place === null ? $missing[] = $name : $places[] = $place;
+                }
+                if ($places === [] || count($places) !== count($names)) {
                     continue;
                 }
-                $counts[$this->apply($place, $article)]++;
+                $counts[$this->apply($places, $article)]++;
             }
         }
 
@@ -55,10 +59,11 @@ class LoadPlaceArticles extends Command
         return self::SUCCESS;
     }
 
-    private function apply(Place $place, array $article): string
+    /** @param list<Place> $places */
+    private function apply(array $places, array $article): string
     {
-        return DB::transaction(function () use ($place, $article): string {
-            $organizationId = $place->created_by_organization_id;
+        return DB::transaction(function () use ($places, $article): string {
+            $organizationId = $places[0]->created_by_organization_id;
             $content = Content::where('owner_organization_id', $organizationId)->where('title', $article['title'])->first();
             $status = $content === null ? 'created' : 'updated';
 
@@ -71,7 +76,7 @@ class LoadPlaceArticles extends Command
                     'first_published_at' => now(),
                     'last_published_at' => now(),
                 ]);
-                $content->places()->attach($place->id);
+                $content->places()->attach(array_map(fn (Place $place): int => $place->id, $places));
             } else {
                 $content->update(['summary' => $article['summary']]);
             }

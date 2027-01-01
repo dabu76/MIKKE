@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureAdmin;
 use App\Http\Resources\Admin\PlaceCandidateResource;
 use App\Http\Resources\CursorCollection;
 use App\Models\ImportRun;
 use App\Models\PlaceCandidate;
+use App\Support\CandidatePublisher;
 use App\Support\PublicCursor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,7 +72,7 @@ class PlaceCandidateController extends Controller
         ]]);
     }
 
-    public function review(Request $request, PlaceCandidate $candidate): PlaceCandidateResource
+    public function review(Request $request, PlaceCandidate $candidate, CandidatePublisher $publisher): PlaceCandidateResource
     {
         // pending は「元に戻す」で使う。
         $data = $request->validate(['decision' => ['required', Rule::in(PlaceCandidate::REVIEW_STATUSES)]]);
@@ -81,6 +83,11 @@ class PlaceCandidateController extends Controller
             'reviewed_at' => $undo ? null : now(),
             'reviewed_by' => $undo ? null : $request->user()->id,
         ]);
+
+        // 採用したら、その候補を公開中の場所にする（元に戻しても作った場所は残す）。
+        if ($data['decision'] === 'approved' && $candidate->region_id !== null) {
+            $publisher->publish($candidate, $request->attributes->get(EnsureAdmin::ORGANIZATION)->id);
+        }
 
         return new PlaceCandidateResource($candidate->load(['region', 'place', 'photos.media']));
     }
