@@ -1,20 +1,20 @@
 @echo off
 rem Sends the site data to Supabase from this PC (the Osaka City site does not answer GitHub's servers).
-rem Reads the connection from .env.supabase. Every step is safe to run again.
+rem Reads the connection from a SUPABASE_DB_URL= line (see below). Every step is safe to run again.
 chcp 65001 >nul
 setlocal
 set "ROOT=%~dp0"
 set "LOG=%ROOT%send-to-supabase.log"
 
-if not exist "%ROOT%.env.supabase" (
-  echo .env.supabase not found. Copy .env.supabase.example to .env.supabase and put the password in it.
-  pause
-  exit /b 1
-)
+rem Looks for a SUPABASE_DB_URL= line in .env.supabase, backend\.env, then .env (the first one found wins).
 set "DB_URL="
-for /f "usebackq eol=# tokens=1,* delims==" %%a in ("%ROOT%.env.supabase") do if "%%a"=="SUPABASE_DB_URL" set "DB_URL=%%b"
+for %%f in ("%ROOT%.env.supabase" "%ROOT%backend\.env" "%ROOT%.env") do (
+  if not defined DB_URL if exist %%f (
+    for /f "usebackq eol=# tokens=1,* delims==" %%a in (%%f) do if "%%a"=="SUPABASE_DB_URL" set "DB_URL=%%b"
+  )
+)
 if not defined DB_URL (
-  echo SUPABASE_DB_URL not found in .env.supabase.
+  echo No SUPABASE_DB_URL= line found in .env.supabase, backend\.env or .env.
   pause
   exit /b 1
 )
