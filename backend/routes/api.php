@@ -72,6 +72,7 @@ Route::prefix('admin')->middleware('web')->group(function () {
         Route::post('/google-places', [GooglePlaceLinkController::class, 'store']);
         Route::post('/candidates/{candidate}/review', [PlaceCandidateController::class, 'review'])->whereNumber('candidate');
         Route::get('/contents', [AdminContentController::class, 'index']);
+        Route::post('/contents', [AdminContentController::class, 'store']);
         Route::get('/contents/{content}', [AdminContentController::class, 'show'])->whereUuid('content');
         Route::put('/contents/{content}', [AdminContentController::class, 'update'])->whereUuid('content');
     });

@@ -198,6 +198,13 @@ const ko: Messages = {
     viewPublic: '사이트에서 보기',
     articlePlaces: '다루는 장소',
     leaveConfirm: '저장하지 않은 변경이 있어요. 이동할까요?',
+    candidatesNote: "「올리기」를 누르면 그 장소가 바로 사이트에 공개됩니다 (소개글 초안이 있으면 기사도 공개). 소개 지역에서 먼 장소는 공개되지 않습니다.",
+    newArticle: "새 기사",
+    newArticleTitle: "기사 제목",
+    newArticlePlace: "다루는 장소 (선택)",
+    createArticle: "초안 만들기",
+    createFailed: "만들지 못했어요. 제목을 확인해 주세요.",
+    noPlace: "선택 안 함",
   },
   photo: {
     by: '사진:',

@@ -97,3 +97,7 @@ export async function fetchAdminContent(id: string): Promise<AdminContentDetail>
 export async function saveAdminContent(id: string, input: AdminContentInput): Promise<AdminContentDetail> {
   return (await apiPut<DataResponse<AdminContentDetail>>(`/admin/contents/${id}`, input)).data
 }
+
+export async function createAdminContent(title: string, placeId: string | null): Promise<AdminContentDetail> {
+  return (await apiPost<DataResponse<AdminContentDetail>>('/admin/contents', { title, place_id: placeId })).data
+}

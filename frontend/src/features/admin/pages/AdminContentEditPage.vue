@@ -29,7 +29,7 @@ function toForm(content: AdminContentDetail): AdminContentInput {
     title: content.title,
     summary: content.summary ?? '',
     status: content.status,
-    paragraphs: [...content.paragraphs],
+    paragraphs: content.paragraphs.length ? [...content.paragraphs] : [''],
     sources: content.sources.map((source) => ({ ...source })),
   }
 }

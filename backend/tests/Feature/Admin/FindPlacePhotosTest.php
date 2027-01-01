@@ -95,4 +95,41 @@ class FindPlacePhotosTest extends PublicApiTestCase
         // 2回目は写真のある場所を飛ばす。
         $this->artisan('mikke:find-place-photos')->expectsOutput('Places checked: 1, photos saved: 0, not found: 1.');
     }
+
+    public function test_falls_back_to_openverse_when_the_title_or_tags_name_the_place(): void
+    {
+        Storage::fake('public');
+        $street = $this->place(['name' => '立花通り（オレンジストリート）']);
+
+        Http::fake(function (Request $request) {
+            $url = urldecode($request->url());
+
+            return match (true) {
+                str_contains($url, 'upload.example.org') => Http::response(TestImage::png(), 200, ['Content-Type' => 'image/jpeg']),
+                str_contains($url, 'api.openverse.org') && str_contains($url, 'q=立花通り') => Http::response(['results' => [
+                    // 名前が入っていない写真・小さい写真・NC は使わない（NC は検索条件で除外される）。
+                    ['title' => 'Some street', 'url' => 'https://upload.example.org/a.jpg', 'width' => 2000, 'height' => 1000, 'license' => 'by', 'license_version' => '2.0', 'tags' => []],
+                    ['title' => '立花通り small', 'url' => 'https://upload.example.org/b.jpg', 'width' => 400, 'height' => 300, 'license' => 'by', 'license_version' => '2.0', 'tags' => []],
+                    ['title' => 'Horie evening', 'url' => 'https://upload.example.org/c.jpg', 'width' => 1600, 'height' => 1000,
+                        'license' => 'by-sa', 'license_version' => '2.0', 'license_url' => 'https://creativecommons.org/licenses/by-sa/2.0/',
+                        'creator' => 'Taro', 'source' => 'flickr', 'foreign_landing_url' => 'https://www.flickr.com/photos/x/1',
+                        'tags' => [['name' => '立花通り'], ['name' => 'osaka']]],
+                ]]),
+                str_contains($url, 'api.openverse.org') => Http::response(['results' => []]),
+                str_contains($url, 'wbsearchentities') => Http::response(['search' => []]),
+                default => Http::response(['query' => ['pages' => []]]),
+            };
+        });
+
+        $this->artisan('mikke:find-place-photos')->expectsOutput('Places checked: 1, photos saved: 1, not found: 0.')->assertSuccessful();
+
+        $photo = $street->media()->sole();
+        $this->assertSame(['Taro / Flickr', 'CC BY-SA 2.0', 'https://www.flickr.com/photos/x/1'],
+            [$photo->attribution_text, $photo->license_name, $photo->source_url]);
+
+        $this->artisan('mikke:photo-report')
+            ->expectsOutputToContain('Taro / Flickr')
+            ->expectsOutput('Places: 1, with photos: 1, without: 0.')
+            ->assertSuccessful();
+    }
 }

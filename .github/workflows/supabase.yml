@@ -1,0 +1,65 @@
+name: supabase
+
+# Supabase の DB を更新する。
+# - 毎日：大阪市オープンデータを取り込み、候補を更新する（公開はしない。採用は管理画面で）。
+# - 手動（Run workflow）：setup を選ぶと、マイグレーション → 基本データ → 取り込み → 候補の公開 → 記事の反映を行う。
+# 接続先は GitHub の Secrets「SUPABASE_DB_URL」（Supabase の Session pooler の接続文字列、?sslmode=require 付き）。
+# 写真ファイルはこの仕組みでは扱わない（保存先のストレージが未決定のため）。
+
+on:
+  schedule:
+    - cron: '17 18 * * *' # 毎日 03:17（日本時間）
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'setup = 初回の準備、import = 取り込みだけ'
+        type: choice
+        options: [import, setup]
+        default: import
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_CONNECTION: pgsql
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check the secret
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::GitHub の Settings > Secrets and variables > Actions に SUPABASE_DB_URL を登録してください。"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, mbstring, intl
+          coverage: none
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: php artisan key:generate
+      - name: Migrate
+        run: php artisan migrate --force
+      - name: Base data (setup only)
+        if: github.event_name == 'workflow_dispatch' && inputs.task == 'setup'
+        run: php artisan db:seed --force
+      - name: Import Osaka City open data
+        run: php artisan mikke:import-osaka
+      - name: Story drafts, candidates and articles (setup only)
+        if: github.event_name == 'workflow_dispatch' && inputs.task == 'setup'
+        run: |
+          php artisan mikke:load-story-drafts
+          php artisan mikke:publish-candidates
+          php artisan mikke:load-place-articles

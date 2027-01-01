@@ -15,6 +15,7 @@ use Throwable;
  * 1. Wikidata で同じ名前・1km 以内の項目を探し、その代表画像（P18）を使う（いちばん確か）。
  * 2. なければ Wikimedia Commons で、場所の近く（300m）で撮られ、ファイル名に場所の名前が入った写真を使う。
  * 3. それもなければ Commons を名前で検索し、撮影位置が場所から 500m 以内の写真を使う。
+ * 4. 最後に Openverse（Flickr などの自由ライセンス写真の検索）で、題名かタグに場所の名前が入った写真を使う。
  * 撮影者・ライセンスを一緒に保存し、自由ライセンスでないものは使わない。
  * 例: php artisan mikke:find-place-photos [--limit=20] [--dry-run]
  */
@@ -29,6 +30,8 @@ class FindPlacePhotos extends Command
     private const WIKIDATA = 'https://www.wikidata.org/w/api.php';
 
     private const COMMONS = 'https://commons.wikimedia.org/w/api.php';
+
+    private const OPENVERSE = 'https://api.openverse.org/v1/images/';
 
     /** 表示してよいライセンス（LicenseShortName の先頭一致）。 */
     private const FREE = ['CC BY', 'CC-BY', 'CC0', 'Public domain', 'PD', 'GFDL', 'Attribution'];
@@ -62,6 +65,9 @@ class FindPlacePhotos extends Command
                 foreach ($this->nameVariants($place->name) as $name) {
                     $photo ??= $this->fromCommonsSearch($place, $name);
                 }
+                foreach ($this->nameVariants($place->name) as $name) {
+                    $photo ??= $this->fromOpenverse($name);
+                }
                 if ($photo === null) {
                     $missing[] = $place->name;
 
@@ -73,7 +79,7 @@ class FindPlacePhotos extends Command
                     $response = $this->http()->timeout(60)->get($photo['thumb'])->throw();
                     $media = $store->store($response->body(), self::MIMES[$photo['mime']], [
                         'organization_id' => $organization->id,
-                        'attribution' => ($photo['artist'] ?: 'Unknown').' / Wikimedia Commons',
+                        'attribution' => ($photo['artist'] ?: 'Unknown').' / '.($photo['site'] ?? 'Wikimedia Commons'),
                         'license_name' => $photo['license'],
                         'license_url' => $photo['license_url'],
                         'source_url' => $photo['page'],
@@ -222,6 +228,50 @@ class FindPlacePhotos extends Command
         }
 
         return $best === null ? null : [...$best[0], 'via' => 'Commons search'];
+    }
+
+    /** Openverse で、題名かタグに場所の名前が入った自由ライセンスの写真を探す（NC・ND は使わない）。 */
+    private function fromOpenverse(string $name): ?array
+    {
+        $needle = $this->normalize($name);
+        if (mb_strlen($needle) < 3) {
+            return null;
+        }
+
+        $results = $this->http()->get(self::OPENVERSE, [
+            'q' => $name, 'license' => 'by,by-sa,cc0,pdm', 'page_size' => 20, 'mature' => 'false',
+        ])->throw()->json('results') ?? [];
+
+        $best = null;
+        foreach ($results as $item) {
+            $text = $this->normalize(($item['title'] ?? '').' '.implode(' ', array_column($item['tags'] ?? [], 'name')));
+            $ext = match (strtolower(pathinfo(parse_url($item['url'] ?? '', PHP_URL_PATH) ?? '', PATHINFO_EXTENSION))) {
+                'jpg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', default => null,
+            };
+            if (! str_contains($text, $needle) || $ext === null || ($item['width'] ?? 0) < 640) {
+                continue;
+            }
+            $license = strtoupper($item['license'] ?? '');
+            $photo = [
+                'title' => $item['title'] ?: $name,
+                'thumb' => $item['url'],
+                'page' => $item['foreign_landing_url'] ?? null,
+                'mime' => $ext,
+                'width' => (int) $item['width'],
+                'height' => (int) ($item['height'] ?? 0),
+                'license' => in_array($license, ['CC0', 'PDM'], true) ? ($license === 'PDM' ? 'Public domain' : 'CC0')
+                    : trim('CC '.$license.' '.($item['license_version'] ?? '')),
+                'license_url' => $item['license_url'] ?? null,
+                'artist' => mb_substr(trim(($item['creator'] ?? '') ?: 'Unknown'), 0, 300),
+                'site' => ucfirst((string) ($item['source'] ?? 'Openverse')),
+            ];
+            $score = $photo['width'] * ($photo['width'] >= $photo['height'] ? 2 : 1);
+            if ($best === null || $score > $best[1]) {
+                $best = [$photo, $score];
+            }
+        }
+
+        return $best === null ? null : [...$best[0], 'via' => 'Openverse'];
     }
 
     /** 使える写真のうち、大きく横長のものを1枚選ぶ。 */
