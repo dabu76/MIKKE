@@ -1,0 +1,40 @@
+# Azure App Service（PHP 8.x Linux）の nginx 設定。startup.sh が /etc/nginx/sites-available/default に上書きする。
+# public/ をルートにし、ビルド済みの画面（index.html と assets/）はそのまま返す。それ以外は Laravel（index.php）へ。
+server {
+    listen 8080;
+    listen [::]:8080;
+    root /home/site/wwwroot/public;
+    index index.html index.php;
+    port_in_redirect off;
+    client_max_body_size 20m;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    # ビルドした JS・CSS はファイル名にハッシュが付くので長くキャッシュしてよい。
+    location /assets/ {
+        try_files $uri =404;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+
+    location ~ [^/]\.php(/|$) {
+        fastcgi_split_path_info ^(.+?\.php)(|/.*)$;
+        fastcgi_pass 127.0.0.1:9000;
+        include fastcgi_params;
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param PATH_INFO $fastcgi_path_info;
+        fastcgi_param QUERY_STRING $query_string;
+        fastcgi_intercept_errors off;
+        fastcgi_read_timeout 300;
+        fastcgi_buffer_size 128k;
+        fastcgi_buffers 4 256k;
+        fastcgi_busy_buffers_size 256k;
+    }
+}

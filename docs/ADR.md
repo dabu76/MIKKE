@@ -22,11 +22,11 @@
 | ADR-016 | 写真 | Google Places の写真・内容は保存しない（place_id のみ）。掲載写真は自前アップロードと自由ライセンスの Commons 写真を保存し、撮影者・ライセンス・出典を表示する。記事に表紙がないときは場所の写真を使う | 合意済み |
 | ADR-017 | 外部データ・記事 | 外部データは候補として取り込み、管理者の審査を経て公開する。記事は AI 下書きに出典を付け、`backend/database/articles/*.json` で一括反映し、公開後の修正は管理画面（/admin/contents）で行う。候補は採用すると公開中の場所になる | 合意済み |
 | ADR-018 | 本番DB・取り込み | 本番DB は Supabase（mikke、東京リージョン）。全テーブルで RLS を有効にし、Data API には出さない。大阪市のサイトは GitHub のサーバーから接続できないため、取り込みと反映は PC の `send-to-supabase.bat`（接続先は Git 管理外の `.env.supabase`）で行う。写真は Commons などの元の画像 URL を media.remote_url に持ち、本番では storage_disk = 'remote' の行で URL を表示する（ファイルは置かない）。自前で撮った写真の置き場は未決定 | 合意済み |
+| ADR-019 | 公開先 | Azure App Service（Linux、PHP 8.5、Japan East）。画面（Vue のビルド）と Laravel を同じアプリ・同じドメインに置き、Cookie・CSRF を同一オリジンで扱う。main への変更は GitHub Actions（deploy-azure）で配置する。手順は docs/deploy-azure.md | 合意済み |
 
 ## 未決定事項（実装者が独自に確定しない）
 
 - 旅行者 Web と Admin Web のデプロイ単位
-- ホスティング先・本番構成
 - API ドメイン、CORS、Cookie 方針
 - 監視、ログ、バックアップ、障害復旧の構成
 - 環境（local / staging / production）の分離方法

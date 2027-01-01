@@ -1,0 +1,65 @@
+name: deploy-azure
+
+# main に入った変更を Azure App Service に出す（ADR-019）。
+# 画面（Vue）をビルドして backend/public に入れ、Laravel と一緒に1つのアプリとして配置する。
+# 必要な設定（GitHub の Settings > Secrets and variables > Actions）:
+#   Variables: AZURE_WEBAPP_NAME（App Service の名前）
+#   Secrets:   AZURE_WEBAPP_PUBLISH_PROFILE（App Service の「発行プロファイルのダウンロード」の中身）
+#              GOOGLE_MAPS_API_KEY（画面の地図用。ブラウザに渡るキーなので HTTP リファラーで制限する）
+# DB の接続先などは Azure 側の「環境変数」に置く。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: vars.AZURE_WEBAPP_NAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the screens
+        working-directory: frontend
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          VITE_GOOGLE_MAPS_MAP_ID: ${{ vars.GOOGLE_MAPS_MAP_ID }}
+        run: |
+          npm ci
+          npm run build
+          cp -r dist/. ../backend/public/
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, mbstring, intl
+          coverage: none
+      - name: Install PHP packages (no dev)
+        working-directory: backend
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Package
+        working-directory: backend
+        run: |
+          rm -rf tests storage/logs/*.log .env .env.* node_modules
+          zip -qr ../site.zip . -x '.phpunit.result.cache'
+
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: site.zip
