@@ -27,6 +27,7 @@
 - GitHub Secrets の SUPABASE_DB_URL は登録済み。Actions「supabase」（手動）でマイグレーションと基本データまで入った（テーブル 38、RLS 有効、場所 19・記事 23）。
 - 大阪市のサイトは GitHub のサーバーからはタイムアウトするので、毎日の自動実行は止めた。
 - 取り込み・候補の公開・記事の反映は PC の `send-to-supabase.bat` で行う。接続先は `.env.supabase`、なければ `backend\.env` か `.env` の `SUPABASE_DB_URL=` 行（ユーザーが記入。Git には上がらない）。
+- 写真は URL 方式：send-to-supabase.bat が PC の写真を `photo-links.json`（元の画像 URL＋撮影者・ライセンス）に書き出し、Supabase に「URL だけの写真」として付ける。PC のファイルはそのまま。
 - 残り：Supabase 上の管理者アカウント（`create-admin` を Supabase 向けに。パスワードはユーザーが入力）、写真ファイルの置き場、定期実行（PC のタスクスケジューラで send-to-supabase.bat を回すか検討）。
 
 ## Google の写真が返らない件の切り分け

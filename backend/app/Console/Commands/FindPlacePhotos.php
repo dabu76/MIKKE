@@ -86,6 +86,7 @@ class FindPlacePhotos extends Command
                         'license_name' => $photo['license'],
                         'license_url' => $photo['license_url'],
                         'source_url' => $photo['page'],
+                        'remote_url' => $photo['thumb'],
                         'alt' => $place->name,
                     ], 'commons');
                     $store->attach($place, $media);

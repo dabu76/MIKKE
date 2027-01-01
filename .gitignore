@@ -24,6 +24,7 @@ frontend/dist/
 
 # ログ
 *.log
+photo-links.json
 
 # バックエンド導入ツール・ログ
 backend-tools/cacert.pem
