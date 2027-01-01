@@ -134,6 +134,9 @@ class FindPlacePhotosTest extends PublicApiTestCase
             ->expectsOutputToContain('Taro / Flickr')
             ->expectsOutput('Places: 2, with photos: 1, without: 1.')
             ->assertSuccessful();
+        $this->artisan('mikke:photo-report', ['--check' => true])
+            ->expectsOutputToContain('check: not a Commons photo')
+            ->assertSuccessful();
 
         $this->artisan('mikke:remove-place-photos', ['place' => '立花通り（オレンジストリート）', '--source' => 'flickr.com/photos/x/1'])
             ->expectsOutput('Removed 1 photo(s) from 立花通り（オレンジストリート）.')

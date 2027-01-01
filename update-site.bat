@@ -20,7 +20,7 @@ echo === 4/5 Looking for photos (a few minutes) ===
 call "%ROOT%artisan.bat" mikke:find-place-photos >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
 echo === 5/5 Photo list ===
-call "%ROOT%artisan.bat" mikke:photo-report > "%ROOT%photo-report.log" 2>&1
+call "%ROOT%artisan.bat" mikke:photo-report --check > "%ROOT%photo-report.log" 2>&1
 
 type "%LOG%"
 echo.

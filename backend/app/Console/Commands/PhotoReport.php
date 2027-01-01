@@ -47,7 +47,7 @@ class PhotoReport extends Command
     {
         $query = match (true) {
             (bool) preg_match('/curid=(\d+)/', $url, $m) => ['pageids' => $m[1]],
-            (bool) preg_match('#/wiki/(File:[^?#]+)#', $url, $m) => ['titles' => urldecode(str_replace('_', ' ', $m[1]))],
+            (bool) preg_match('~/wiki/(File:[^?#]+)~', $url, $m) => ['titles' => urldecode(str_replace('_', ' ', $m[1]))],
             default => null,
         };
         if ($query === null) {
@@ -62,6 +62,10 @@ class PhotoReport extends Command
                 ])->throw()->json('query.pages.0') ?? [];
         } catch (Throwable $e) {
             return 'check failed: '.$e->getMessage();
+        }
+
+        if (! isset($page['title']) || isset($page['missing'])) {
+            return 'check: not found on Commons';
         }
 
         $categories = collect($page['categories'] ?? [])->pluck('title')->map(fn ($t) => str_replace('Category:', '', $t))->take(5)->implode(' | ');
