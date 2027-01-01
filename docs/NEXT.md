@@ -26,7 +26,7 @@
 
 - GitHub Secrets の SUPABASE_DB_URL は登録済み。Actions「supabase」（手動）でマイグレーションと基本データまで入った（テーブル 38、RLS 有効、場所 19・記事 23）。
 - 大阪市のサイトは GitHub のサーバーからはタイムアウトするので、毎日の自動実行は止めた。
-- 取り込み・候補の公開・記事の反映は PC の `send-to-supabase.bat` で行う。初回は `.env.supabase.example` をコピーして `.env.supabase` を作り、パスワードを入れる（ユーザーの作業。Git には上がらない）。
+- 取り込み・候補の公開・記事の反映は PC の `send-to-supabase.bat` で行う。接続先は `.env.supabase`、なければ `backend\.env` か `.env` の `SUPABASE_DB_URL=` 行（ユーザーが記入。Git には上がらない）。
 - 残り：Supabase 上の管理者アカウント（`create-admin` を Supabase 向けに。パスワードはユーザーが入力）、写真ファイルの置き場、定期実行（PC のタスクスケジューラで send-to-supabase.bat を回すか検討）。
 
 ## Google の写真が返らない件の切り分け
@@ -41,7 +41,7 @@
 ## 次にやる候補（優先順）
 
 1. PC の Git を main に切り替える（まだ feature/osaka-candidates のまま）。
-2. PC で send-to-supabase.bat を実行して Supabase に 52 か所・記事をそろえる（上記）。
+2. （済）send-to-supabase.bat で Supabase に場所 52・記事 55（すべて公開中）・大阪市データ 596 行を反映した（2027-01-01）。接続先は PC の .env の SUPABASE_DB_URL 行。
 3. PC で `remove-wrong-photos.bat` を実行して廣田神社の取り違え写真を外す（未実行）。日本工芸館・千日前道具屋筋の写真は確認済みで正しい。写真のない場所は撮影・許可取得して管理画面からアップロード。
 4. AI が書いた記事 49 件の編集部レビュー（主な事実は出典で確認済み。根拠のない記述は削除済み）。
 5. 日本工芸館の記事、残りの候補（石碑・史跡跡など）の扱い。
