@@ -38,6 +38,9 @@ class FindPlacePhotos extends Command
 
     private const MIMES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
+    /** Openverse が混み合っていると言ってきたら、その回はもう使わない。 */
+    private bool $openverseAvailable = true;
+
     public function handle(MediaStore $store): int
     {
         $organization = Organization::query()->orderBy('id')->first();
@@ -233,14 +236,24 @@ class FindPlacePhotos extends Command
     /** Openverse で、題名かタグに場所の名前が入った自由ライセンスの写真を探す（NC・ND は使わない）。 */
     private function fromOpenverse(string $name): ?array
     {
+        // 「観音寺」のような短く、よくある名前は別の場所の写真と取り違えやすいので使わない。
         $needle = $this->normalize($name);
-        if (mb_strlen($needle) < 3) {
+        if (! $this->openverseAvailable || mb_strlen($needle) < 4) {
             return null;
         }
 
-        $results = $this->http()->get(self::OPENVERSE, [
-            'q' => $name, 'license' => 'by,by-sa,cc0,pdm', 'page_size' => 20, 'mature' => 'false',
-        ])->throw()->json('results') ?? [];
+        if (! app()->runningUnitTests()) {
+            usleep(1_500_000); // 匿名利用の回数制限に合わせて間をあける
+        }
+        $response = Http::withHeaders(['User-Agent' => 'MIKKE/0.1 (https://github.com/dabu76/MIKKE)'])->timeout(30)
+            ->get(self::OPENVERSE, ['q' => $name, 'license' => 'by,by-sa,cc0,pdm', 'page_size' => 20, 'mature' => 'false']);
+        if ($response->status() === 429) {
+            $this->openverseAvailable = false;
+            $this->warn('Openverse is busy; skipping it for the rest of this run.');
+
+            return null;
+        }
+        $results = $response->throw()->json('results') ?? [];
 
         $best = null;
         foreach ($results as $item) {

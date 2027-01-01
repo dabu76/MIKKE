@@ -100,6 +100,7 @@ class FindPlacePhotosTest extends PublicApiTestCase
     {
         Storage::fake('public');
         $street = $this->place(['name' => '立花通り（オレンジストリート）']);
+        $short = $this->place(['name' => '観音寺']);
 
         Http::fake(function (Request $request) {
             $url = urldecode($request->url());
@@ -121,7 +122,9 @@ class FindPlacePhotosTest extends PublicApiTestCase
             };
         });
 
-        $this->artisan('mikke:find-place-photos')->expectsOutput('Places checked: 1, photos saved: 1, not found: 0.')->assertSuccessful();
+        // 「観音寺」のような短い名前では Openverse を使わない。
+        $this->artisan('mikke:find-place-photos')->expectsOutput('Places checked: 2, photos saved: 1, not found: 1.')->assertSuccessful();
+        $this->assertSame(0, $short->media()->count());
 
         $photo = $street->media()->sole();
         $this->assertSame(['Taro / Flickr', 'CC BY-SA 2.0', 'https://www.flickr.com/photos/x/1'],
@@ -129,7 +132,12 @@ class FindPlacePhotosTest extends PublicApiTestCase
 
         $this->artisan('mikke:photo-report')
             ->expectsOutputToContain('Taro / Flickr')
-            ->expectsOutput('Places: 1, with photos: 1, without: 0.')
+            ->expectsOutput('Places: 2, with photos: 1, without: 1.')
             ->assertSuccessful();
+
+        $this->artisan('mikke:remove-place-photos', ['place' => '立花通り（オレンジストリート）', '--source' => 'flickr.com/photos/x/1'])
+            ->expectsOutput('Removed 1 photo(s) from 立花通り（オレンジストリート）.')
+            ->assertSuccessful();
+        $this->assertSame(0, $street->media()->count());
     }
 }
