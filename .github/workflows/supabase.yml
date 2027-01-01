@@ -36,6 +36,7 @@ jobs:
         working-directory: backend
     steps:
       - name: Check the secret
+        working-directory: . # checkout 前なので backend フォルダはまだない
         run: |
           if [ -z "$DB_URL" ]; then
             echo "::error::GitHub の Settings > Secrets and variables > Actions に SUPABASE_DB_URL を登録してください。"
