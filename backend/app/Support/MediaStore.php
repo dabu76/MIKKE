@@ -21,7 +21,7 @@ class MediaStore
     ];
 
     /**
-     * @param  array{organization_id: int, uploaded_by_user_id?: int|null, attribution: string, license_name: string|null, license_url?: string|null, source_url?: string|null, alt?: string|null}  $meta
+     * @param  array{organization_id: int, uploaded_by_user_id?: int|null, attribution: string, license_name: string|null, license_url?: string|null, source_url?: string|null, remote_url?: string|null, alt?: string|null}  $meta
      */
     public function store(string $contents, string $extension, array $meta, string $folder = 'places'): Media
     {
@@ -47,6 +47,37 @@ class MediaStore
             'license_url' => $meta['license_url'] ?? (self::LICENSE_URLS[$meta['license_name']] ?? null),
             'attribution_text' => mb_substr($meta['attribution'], 0, 500),
             'source_url' => $meta['source_url'] ?? null,
+            'remote_url' => $meta['remote_url'] ?? null,
+        ]);
+    }
+
+    /**
+     * ファイルを置かず、元の画像 URL だけで写真を登録する（本番用）。同じ URL があればそれを返す。
+     *
+     * @param  array{organization_id: int, attribution: string, license_name: string|null, license_url?: string|null, source_url?: string|null, alt?: string|null, mime_type?: string|null, width?: int|null, height?: int|null}  $meta
+     */
+    public function storeRemote(string $url, array $meta): Media
+    {
+        $path = 'remote/'.sha1($url);
+        $existing = Media::where('storage_disk', Media::REMOTE_DISK)->where('storage_path', $path)->first();
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        return Media::create([
+            'organization_id' => $meta['organization_id'],
+            'storage_disk' => Media::REMOTE_DISK,
+            'storage_path' => $path,
+            'mime_type' => $meta['mime_type'] ?? 'image/jpeg',
+            'size_bytes' => 0,
+            'width' => $meta['width'] ?? null,
+            'height' => $meta['height'] ?? null,
+            'alt_text' => $meta['alt'] ?? null,
+            'license_name' => $meta['license_name'],
+            'license_url' => $meta['license_url'] ?? (self::LICENSE_URLS[$meta['license_name']] ?? null),
+            'attribution_text' => mb_substr($meta['attribution'], 0, 500),
+            'source_url' => $meta['source_url'] ?? null,
+            'remote_url' => $url,
         ]);
     }
 
@@ -70,7 +101,9 @@ class MediaStore
             || DB::table('candidate_photos')->where('media_id', $media->id)->exists();
 
         if (! $used) {
-            Storage::disk($media->storage_disk)->delete($media->storage_path);
+            if (! $media->isRemote()) {
+                Storage::disk($media->storage_disk)->delete($media->storage_path);
+            }
             $media->delete();
         }
     }

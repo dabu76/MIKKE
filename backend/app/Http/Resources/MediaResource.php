@@ -4,14 +4,13 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class MediaResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
         return [
-            'url' => Storage::disk($this->storage_disk)->url($this->storage_path),
+            'url' => $this->resource->publicUrl(),
             'alt' => $this->alt_text,
             'width' => $this->width,
             'height' => $this->height,

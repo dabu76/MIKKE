@@ -6,6 +6,14 @@ setlocal
 set "ROOT=%~dp0"
 set "LOG=%ROOT%send-to-supabase.log"
 
+echo [MIKKE send-to-supabase] > "%LOG%"
+rem Step 0 runs on this PC's own database (before the Supabase connection is set).
+echo === 0/6 Listing this PC's photos as image links ===
+call "%ROOT%artisan.bat" migrate --force >> "%LOG%" 2>&1
+if errorlevel 1 goto :fail
+call "%ROOT%artisan.bat" mikke:export-photo-links "%ROOT%photo-links.json" >> "%LOG%" 2>&1
+if errorlevel 1 goto :fail
+
 rem Looks for a SUPABASE_DB_URL= line in .env.supabase, backend\.env, then .env (the first one found wins).
 set "DB_URL="
 for %%f in ("%ROOT%.env.supabase" "%ROOT%backend\.env" "%ROOT%.env") do (
@@ -25,22 +33,24 @@ echo %DB_URL% | findstr /c:"supabase.com" >nul || (
 )
 set "DB_CONNECTION=pgsql"
 
-echo [MIKKE send-to-supabase] > "%LOG%"
 call "%ROOT%artisan.bat" config:clear >> "%LOG%" 2>&1
-echo === 1/5 Database update ===
+echo === 1/6 Database update ===
 call "%ROOT%artisan.bat" migrate --force >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
-echo === 2/5 Osaka City open data ===
+echo === 2/6 Osaka City open data ===
 call "%ROOT%artisan.bat" mikke:import-osaka >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
-echo === 3/5 Story drafts ===
+echo === 3/6 Story drafts ===
 call "%ROOT%artisan.bat" mikke:load-story-drafts >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
-echo === 4/5 Publishing selected candidates ===
+echo === 4/6 Publishing selected candidates ===
 call "%ROOT%artisan.bat" mikke:publish-candidates >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
-echo === 5/5 Articles ===
+echo === 5/6 Articles ===
 call "%ROOT%artisan.bat" mikke:load-place-articles >> "%LOG%" 2>&1
+if errorlevel 1 goto :fail
+echo === 6/6 Photos (image links, no files) ===
+call "%ROOT%artisan.bat" mikke:import-photo-links "%ROOT%photo-links.json" >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
 
 type "%LOG%"
