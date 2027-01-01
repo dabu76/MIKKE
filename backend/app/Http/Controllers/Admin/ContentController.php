@@ -35,6 +35,32 @@ class ContentController extends Controller
         return response()->json(['data' => $contents]);
     }
 
+    /** 新しい記事を下書きとして作る。本文は編集画面で書く。 */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'place_id' => ['nullable', 'uuid'],
+        ]);
+        $organizationId = $this->organizationId($request);
+        $place = isset($data['place_id'])
+            ? Place::where('public_id', $data['place_id'])->where('created_by_organization_id', $organizationId)->firstOrFail()
+            : null;
+
+        $content = Content::create([
+            'owner_organization_id' => $organizationId,
+            'created_by_user_id' => $request->user()->id,
+            'title' => $data['title'],
+            'status' => Content::STATUS_DRAFT,
+        ]);
+        if ($place !== null) {
+            $content->places()->attach($place->id);
+            $place->region_id && $content->regions()->attach($place->region_id);
+        }
+
+        return response()->json(['data' => $this->detail($content)], 201);
+    }
+
     public function show(Request $request, Content $content): JsonResponse
     {
         $this->authorizeContent($request, $content);

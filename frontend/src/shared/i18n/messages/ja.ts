@@ -198,6 +198,13 @@ const ja = {
     viewPublic: 'サイトで見る',
     articlePlaces: '取り上げている場所',
     leaveConfirm: '保存していない変更があります。移動しますか？',
+    candidatesNote: "「紹介する」を押すと、その場所はすぐサイトに公開されます（紹介文の下書きがあれば記事も公開）。紹介エリアから離れた場所は公開されません。",
+    newArticle: "新しい記事",
+    newArticleTitle: "記事の題",
+    newArticlePlace: "取り上げる場所（任意）",
+    createArticle: "下書きを作る",
+    createFailed: "作れませんでした。題を確かめてください。",
+    noPlace: "選ばない",
   },
   photo: {
     by: '写真:',

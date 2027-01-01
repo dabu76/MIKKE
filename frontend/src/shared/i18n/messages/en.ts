@@ -198,6 +198,13 @@ const en: Messages = {
     viewPublic: 'View on site',
     articlePlaces: 'Places in this article',
     leaveConfirm: 'You have unsaved changes. Leave anyway?',
+    candidatesNote: "Choosing “Feature” publishes the place on the site right away (and its story, if a draft exists). Places far from the featured areas are not published.",
+    newArticle: "New article",
+    newArticleTitle: "Article title",
+    newArticlePlace: "Place it covers (optional)",
+    createArticle: "Create draft",
+    createFailed: "Could not create it. Check the title.",
+    noPlace: "None",
   },
   photo: {
     by: 'Photo:',

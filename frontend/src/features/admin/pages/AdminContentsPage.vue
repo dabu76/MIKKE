@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
-import { fetchAdminContents } from '@/shared/api/admin'
+import { createAdminContent, fetchAdminContents, fetchPlacePhotoTargets } from '@/shared/api/admin'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { fill, formatDateTime, t } from '@/shared/i18n'
-import type { AdminContentRow, ContentStatus } from '@/shared/types/api'
+import type { AdminContentRow, ContentStatus, PlacePhotoTarget } from '@/shared/types/api'
 
 usePageTitle(t.admin.contentsTitle)
 
@@ -20,6 +20,13 @@ const STATUS_LABEL: Record<ContentStatus, string> = {
   archived: t.admin.statusArchived,
 }
 
+const router = useRouter()
+const places = ref<PlacePhotoTarget[]>([])
+const creating = ref(false)
+const newTitle = ref('')
+const newPlace = ref('')
+const createError = ref(false)
+
 onMounted(async () => {
   try {
     rows.value = await fetchAdminContents()
@@ -27,6 +34,22 @@ onMounted(async () => {
     loadFailed.value = true
   }
 })
+
+async function openCreate() {
+  creating.value = true
+  if (!places.value.length) places.value = await fetchPlacePhotoTargets().catch(() => [])
+}
+
+async function create() {
+  if (!newTitle.value.trim()) return
+  createError.value = false
+  try {
+    const content = await createAdminContent(newTitle.value.trim(), newPlace.value || null)
+    await router.push({ name: 'admin-content-edit', params: { id: content.id } })
+  } catch {
+    createError.value = true
+  }
+}
 
 const visible = computed(() => {
   const keyword = q.value.trim()
@@ -47,6 +70,22 @@ const published = computed(() => rows.value.filter((row) => row.status === 'publ
     <p v-if="loadFailed" class="error" role="alert">{{ t.admin.loadFailed }}</p>
     <template v-else>
       <p class="summary">{{ fill(t.admin.contentsSummary, { total: rows.length, published }) }}</p>
+      <button v-if="!creating" type="button" class="new" @click="openCreate">＋ {{ t.admin.newArticle }}</button>
+      <form v-else class="create" @submit.prevent="create">
+        <label>
+          {{ t.admin.newArticleTitle }}
+          <input v-model="newTitle" type="text" maxlength="255" required lang="ja" />
+        </label>
+        <label>
+          {{ t.admin.newArticlePlace }}
+          <select v-model="newPlace">
+            <option value="">{{ t.admin.noPlace }}</option>
+            <option v-for="place in places" :key="place.id" :value="place.id" lang="ja">{{ place.name }}</option>
+          </select>
+        </label>
+        <button type="submit" class="new">{{ t.admin.createArticle }}</button>
+        <p v-if="createError" class="error" role="alert">{{ t.admin.createFailed }}</p>
+      </form>
       <div class="filters">
         <select v-model="status" :aria-label="t.admin.articleStatus">
           <option value="">—</option>
@@ -73,6 +112,38 @@ const published = computed(() => rows.value.filter((row) => row.status === 'publ
 </template>
 
 <style scoped>
+.new {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper-light);
+  font-weight: 700;
+  cursor: pointer;
+}
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 1rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-light);
+}
+.create label {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1 1 14rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.create input,
+.create select {
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  font-weight: 400;
+}
 .note,
 .summary,
 .meta {

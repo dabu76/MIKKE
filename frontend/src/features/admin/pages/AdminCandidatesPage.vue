@@ -114,6 +114,7 @@ function mapUrl(candidate: PlaceCandidate): string {
 <template>
   <section>
     <h1>{{ t.admin.candidates }}</h1>
+    <p class="note">{{ t.admin.candidatesNote }}</p>
 
     <div class="tabs" role="tablist">
       <button

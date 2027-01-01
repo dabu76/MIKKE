@@ -1,33 +1,52 @@
-# 次のセッションへの引き継ぎ（2027-01-01 時点）
+# 次のセッションへの引き継ぎ（2027-01-01 午後 時点）
 
 新しいセッションは、まずこのファイルと CLAUDE.md を読む。作業が進んだら、このファイルを書き換えて最新に保つ。
 設計の正本は Notion「MIKKE｜プロダクト・システム設計」。直近の議事録は「2027-01-01｜記事の確認・管理画面での記事編集・候補の公開・PR #2 のマージ」。
 
 ## いまの状態
 
-- PR #2（feature/osaka-candidates）は main にマージ済み。以後の作業は main から新しいブランチを切る。
-- テスト：バックエンド 81 件すべて成功。フロントは `vue-tsc -b` と `vite build` が通る。
-- 公開中の場所 38 件（もとの 19 件＋大阪市データの候補から公開した 19 件）。
+- PR #2 は main にマージ済み。その後の作業は feature/content-and-ops（PR #3）。PC の Git はまだ feature/osaka-candidates のまま（ファイルの中身は最新）。
+- テスト：バックエンド 83 件すべて成功。フロントは `vue-tsc -b` と `vite build` が通る。
+- 公開中の場所 52 件（もとの 19 件＋候補から公開 19 件＋2回目 14 件）。写真の状況は PC の `photo-report.log`（`fix-photos.bat` で作り直せる。Commons の写真は分類と撮影位置までの距離つき）。
   - 写真あり 25 件。写真なし 13 件：大丸心斎橋店、立花通り（オレンジストリート）、空堀商店街、惣、廣田神社、唯専寺、大乗坊と毘沙門天王立像、観音寺、大応寺、念仏寺、楞厳寺、成道寺、十三まいりの寺。自由ライセンスの写真が見つからないので、管理画面「場所の写真」から手動で上げる。
   - 千日前道具屋筋商店街（Osaka store.jpg）、日本工芸館（Japan folk art museum.jpg）の写真は、正しい場所か未確認。
-- 記事 41 件（PC の DB）。
+- 記事 55 件（PC の DB）。2回目の 14 件は `backend/database/articles/osaka-second-batch.json`。
   - 場所ごとの記事 19 件と地域の記事 4 件：`backend/database/articles/osaka-place-articles.json`（6〜7 段落、事実確認済みの修正あり）。
   - 新しく公開した場所の記事 12 件：`backend/database/articles/osaka-new-places.json`。日本工芸館だけ記事なし（資料不足）。
   - 紹介文の下書きがあった神社 6 件は、公開と同時に下書きから記事を作った。
   - いずれも AI 下書きで、編集部のレビューは未実施。
-- 管理画面で記事を編集できる（/admin/contents）。題・概要・本文（段落）・出典・公開状態。保存するとすぐサイトに反映される。
+- 管理画面で記事を作成・編集できる（/admin/contents）。新しい記事は下書きで作られ、本文を書いて「公開中」にすると出る。候補ページには「紹介する＝公開」の説明を表示。
 - 管理画面の候補で「採用」を押すと、その候補が公開中の場所になる（エリア外の候補は場所にしない）。既存の場所と対応している候補は新しく作らない。
 - 候補：596 件のうち 19 件を公開。どれを公開するかは `backend/database/curation/*.json` に書き、`mikke:publish-candidates` で反映する。
+- 写真の自動取得：Wikidata → Commons（近く・検索）→ Openverse の順。Openverse は名前が4文字以上のときだけ使い、429 が返ったらその回は使わない。取り違えた写真は `mikke:remove-place-photos --source=…` で外す。
+- Supabase（プロジェクト mikke、ap-northeast-1）：テーブルはまだない。Data API に public のテーブルを出さない既定権限を設定済み。スキーマとデータは GitHub Actions の「supabase」ワークフローで入れる（下記）。Supabase 上では RLS を全テーブルで有効にするマイグレーションが動く。
 - Google Places：このプロジェクトの API キーでは写真（photos）が返らない。原因は未解決。Google の写真・内容は保存禁止（place_id のみ）。
+
+## Supabase と毎日の取り込み（ユーザーの作業が1つ必要）
+
+1. Supabase のダッシュボード → Connect → **Session pooler** の接続文字列をコピーし、パスワードを入れ、末尾に `?sslmode=require` を付ける（Direct connection は IPv6 のみで GitHub Actions からつながらない）。
+2. GitHub の Settings → Secrets and variables → Actions に **SUPABASE_DB_URL** として登録する（AI はパスワードを扱わない）。
+3. Actions の「supabase」を Run workflow で **setup** を選んで実行 → マイグレーション・基本データ・取り込み・候補の公開・記事の反映。以後は毎日 03:17（日本時間）に取り込みだけ自動で動く。
+4. 管理者アカウントは Supabase 側にも別に作る必要がある（`mikke:create-admin` を Supabase に向けて実行。パスワードはユーザーが入力）。
+- 写真ファイルはこの仕組みでは扱わない（本番のファイル置き場が未決定）。
+
+## Google の写真が返らない件の切り分け
+
+- Google の公式サンプルでは写真が出る（ユーザーの Chrome で確認済み）。同じ場所でも MIKKE のキーでは photos が空。
+- 次の確認：Google Cloud で**制限なしの新しい API キーを一時的に作り**、ブラウザで
+  `https://places.googleapis.com/v1/places/ChIJj61dQgK6j4AR4GeTYWZsKWw?fields=photos&key=新しいキー` を開く。
+  - 写真が返る → いまのキーの制限や割り当ての設定が原因。
+  - 返らない → プロジェクト側の問題の可能性が高いので、Google Maps Platform のサポートに問い合わせる。
+  - 確認が終わったら、新しいキーは必ず削除する。
 
 ## 次にやる候補（優先順）
 
-1. AI が書いた記事 35 件の事実確認（管理画面から直せる）。
-2. 写真のない 13 か所の写真をそろえる（ユーザーが撮影・許可取得 → 管理画面からアップロード）。写真の正しさが未確認の 2 件も見る。
-3. 残りの候補（エリア内でまだ公開していない「その他名所・旧跡」59 件など）から公開する場所を選ぶ。
-4. 日本工芸館の記事（現在の運営状況を確認してから）。
-5. 管理画面の候補ページに「採用すると公開される」ことを表示する。記事を新しく作る画面（今は編集だけ）。
-6. 後回し：Supabase への移行と毎日のデータ収集（GitHub Actions）、Google 写真の原因調査、大阪市 CSV のダウンロード URL の確認。
+1. PR #3 のマージ（CI 確認のうえ、ユーザーの承認を得て）。
+2. SUPABASE_DB_URL の登録と supabase ワークフローの setup 実行（上記）。大阪市 CSV のダウンロード URL が正しいかもここで分かる。
+3. PC で `remove-wrong-photos.bat` を実行して廣田神社の取り違え写真を外す（未実行）。日本工芸館・千日前道具屋筋の写真は確認済みで正しい。写真のない場所は撮影・許可取得して管理画面からアップロード。
+4. AI が書いた記事 49 件の編集部レビュー（主な事実は出典で確認済み。根拠のない記述は削除済み）。
+5. 日本工芸館の記事、残りの候補（石碑・史跡跡など）の扱い。
+6. 本番のファイル置き場（Supabase Storage など）とホスティングの決定。
 
 ## ユーザーの PC（Windows）での進め方
 

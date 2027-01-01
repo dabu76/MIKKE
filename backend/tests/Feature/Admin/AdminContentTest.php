@@ -98,4 +98,27 @@ class AdminContentTest extends PublicApiTestCase
         $this->putJson("/api/v1/admin/contents/{$foreign->public_id}", $this->payload())->assertNotFound();
         $this->assertCount(1, $this->getJson('/api/v1/admin/contents')->json('data'));
     }
+
+    public function test_creates_a_draft_article_for_a_place(): void
+    {
+        $place = $this->place(['name' => '法善寺']);
+        $this->actingAs($this->admin);
+
+        $created = $this->postJson('/api/v1/admin/contents', ['title' => '新しい記事', 'place_id' => $place->public_id])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.paragraphs', [])
+            ->assertJsonPath('data.places.0.name', '法善寺')
+            ->json('data.id');
+
+        // 下書きは旅行者には見えない。本文を書いて公開すると見える。
+        $this->getJson("/api/v1/contents/{$created}")->assertNotFound();
+        $this->putJson("/api/v1/admin/contents/{$created}", $this->payload(['title' => '新しい記事']))->assertOk();
+        $this->getJson("/api/v1/contents/{$created}")->assertOk()->assertJsonPath('data.title', '新しい記事');
+
+        $this->postJson('/api/v1/admin/contents', ['title' => ''])->assertUnprocessable();
+        $other = Organization::create(['name' => '別の組織']);
+        $foreignPlace = $this->place(['created_by_organization_id' => $other->id]);
+        $this->postJson('/api/v1/admin/contents', ['title' => 'x', 'place_id' => $foreignPlace->public_id])->assertNotFound();
+    }
 }
