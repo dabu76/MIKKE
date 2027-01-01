@@ -22,13 +22,12 @@
 - Supabase（プロジェクト mikke、ap-northeast-1）：テーブルはまだない。Data API に public のテーブルを出さない既定権限を設定済み。スキーマとデータは GitHub Actions の「supabase」ワークフローで入れる（下記）。Supabase 上では RLS を全テーブルで有効にするマイグレーションが動く。
 - Google Places：このプロジェクトの API キーでは写真（photos）が返らない。原因は未解決。Google の写真・内容は保存禁止（place_id のみ）。
 
-## Supabase と毎日の取り込み（ユーザーの作業が1つ必要）
+## Supabase（ADR-018）
 
-1. Supabase のダッシュボード → Connect → **Session pooler** の接続文字列をコピーし、パスワードを入れ、末尾に `?sslmode=require` を付ける（Direct connection は IPv6 のみで GitHub Actions からつながらない）。
-2. GitHub の Settings → Secrets and variables → Actions に **SUPABASE_DB_URL** として登録する（AI はパスワードを扱わない）。
-3. Actions の「supabase」を Run workflow で **setup** を選んで実行 → マイグレーション・基本データ・取り込み・候補の公開・記事の反映。以後は毎日 03:17（日本時間）に取り込みだけ自動で動く。
-4. 管理者アカウントは Supabase 側にも別に作る必要がある（`mikke:create-admin` を Supabase に向けて実行。パスワードはユーザーが入力）。
-- 写真ファイルはこの仕組みでは扱わない（本番のファイル置き場が未決定）。
+- GitHub Secrets の SUPABASE_DB_URL は登録済み。Actions「supabase」（手動）でマイグレーションと基本データまで入った（テーブル 38、RLS 有効、場所 19・記事 23）。
+- 大阪市のサイトは GitHub のサーバーからはタイムアウトするので、毎日の自動実行は止めた。
+- 取り込み・候補の公開・記事の反映は PC の `send-to-supabase.bat` で行う。初回は `.env.supabase.example` をコピーして `.env.supabase` を作り、パスワードを入れる（ユーザーの作業。Git には上がらない）。
+- 残り：Supabase 上の管理者アカウント（`create-admin` を Supabase 向けに。パスワードはユーザーが入力）、写真ファイルの置き場、定期実行（PC のタスクスケジューラで send-to-supabase.bat を回すか検討）。
 
 ## Google の写真が返らない件の切り分け
 
@@ -41,8 +40,8 @@
 
 ## 次にやる候補（優先順）
 
-1. PR #3 のマージ（CI 確認のうえ、ユーザーの承認を得て）。
-2. SUPABASE_DB_URL の登録と supabase ワークフローの setup 実行（上記）。大阪市 CSV のダウンロード URL が正しいかもここで分かる。
+1. PC の Git を main に切り替える（まだ feature/osaka-candidates のまま）。
+2. PC で send-to-supabase.bat を実行して Supabase に 52 か所・記事をそろえる（上記）。
 3. PC で `remove-wrong-photos.bat` を実行して廣田神社の取り違え写真を外す（未実行）。日本工芸館・千日前道具屋筋の写真は確認済みで正しい。写真のない場所は撮影・許可取得して管理画面からアップロード。
 4. AI が書いた記事 49 件の編集部レビュー（主な事実は出典で確認済み。根拠のない記述は削除済み）。
 5. 日本工芸館の記事、残りの候補（石碑・史跡跡など）の扱い。
