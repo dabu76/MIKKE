@@ -17,7 +17,9 @@ return new class extends Migration
             return;
         }
 
-        $tables = DB::table('pg_tables')->where('schemaname', 'public')->pluck('tablename');
+        // 自分が持っているテーブルだけ。PostGIS の spatial_ref_sys などは拡張の持ち物で変更できない。
+        $tables = DB::table('pg_tables')->where('schemaname', 'public')
+            ->whereRaw('tableowner = current_user')->pluck('tablename');
         foreach ($tables as $table) {
             DB::statement('alter table public."'.str_replace('"', '""', $table).'" enable row level security');
         }
