@@ -17,15 +17,10 @@ onMounted(loadMore)
 
 <template>
   <div>
-    <ul class="contents">
+    <ul class="contents row-grid">
       <li v-for="content in items" :key="content.id"><ContentRow :content="content" /></li>
     </ul>
     <LoadMore :loading="loading" :failed="failed" :finished="finished" @load="loadMore" />
   </div>
 </template>
 
-<style scoped>
-.contents li + li {
-  border-top: 1px solid var(--rule);
-}
-</style>

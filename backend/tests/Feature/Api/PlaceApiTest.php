@@ -26,6 +26,8 @@ class PlaceApiTest extends PublicApiTestCase
             'location' => ['latitude' => 34.667861, 'longitude' => 135.502639],
             'region' => ['slug' => 'namba', 'name' => '難波'],
             'types' => [],
+            'photos' => [],
+            'google_place_id' => null,
         ], $response->json('data.0'));
         $this->assertSame(['limit' => 20, 'next_cursor' => null], $response->json('meta'));
         $this->assertSame(['data', 'meta'], array_keys($response->json()));

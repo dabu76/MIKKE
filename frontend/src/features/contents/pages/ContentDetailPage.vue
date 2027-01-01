@@ -24,8 +24,10 @@ const credit = (media: MediaItem) => [media.attribution, media.license_name].fil
 <template>
   <PageState v-if="state !== 'ready' || !content" :state="state === 'ready' ? 'loading' : state" subject="content" @retry="retry" />
   <article v-else :data-area="region?.slug">
-    <ArtFrame :media="content.cover" :motif="motifForContent(content)" class="hero" />
-    <p v-if="content.cover && credit(content.cover)" class="credit" lang="ja">{{ credit(content.cover) }}</p>
+    <div class="visual">
+      <ArtFrame :media="content.cover" :motif="motifForContent(content)" :credit="false" class="hero" />
+      <p v-if="content.cover && credit(content.cover)" class="credit" lang="ja">{{ credit(content.cover) }}</p>
+    </div>
 
     <header>
       <RouterLink v-if="region" :to="{ name: 'explore', query: { region: region.slug } }" class="region">{{ labelName(region) }}</RouterLink>
@@ -93,7 +95,7 @@ header {
 }
 h1 {
   margin-top: 0.25rem;
-  font-size: clamp(1.875rem, 7vw, 2.75rem);
+  font-size: 2rem;
 }
 .summary {
   margin-top: 0.75rem;
@@ -109,7 +111,7 @@ h1 {
 .body {
   margin-top: 2.5rem;
 }
-.hero + .credit {
+.visual .credit {
   max-width: var(--reading-width);
   margin-inline: auto;
 }
@@ -166,6 +168,44 @@ h2 {
     height: auto;
     aspect-ratio: 3 / 2;
     margin-inline: auto;
+  }
+}
+/*
+ * 広い画面では雑誌の見開きのように、左に絵、右に本文。
+ * 絵はスクロールしても残り、本文の1行の長さは --reading-width のまま。
+ */
+@media (min-width: 1100px) {
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--reading-width));
+    column-gap: 4rem;
+    align-items: start;
+  }
+  .visual {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    position: sticky;
+    top: 1.5rem;
+  }
+  .hero {
+    max-width: none;
+    aspect-ratio: 4 / 5;
+    max-height: calc(100vh - 4rem);
+    width: 100%;
+  }
+  header,
+  .body,
+  .places,
+  .sources {
+    grid-column: 2;
+    max-width: none;
+    margin-inline: 0;
+  }
+  header {
+    margin-top: 0;
+  }
+  h1 {
+    font-size: 2.75rem;
   }
 }
 </style>

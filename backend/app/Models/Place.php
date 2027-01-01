@@ -54,6 +54,14 @@ class Place extends Model
         return $this->belongsToMany(PlaceType::class, 'place_type_assignments')->orderBy('place_types.id');
     }
 
+    /** 保存してある写真（並び順どおり）。 */
+    /** @return BelongsToMany<Media, $this> */
+    public function media(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'place_media')
+            ->withPivot('sort_order')->orderByPivot('sort_order')->orderBy('media.id');
+    }
+
     /** @return BelongsToMany<Content, $this> */
     public function contents(): BelongsToMany
     {

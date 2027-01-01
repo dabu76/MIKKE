@@ -9,6 +9,7 @@ import { fetchPlaces } from '@/shared/api/places'
 import ContentRow from '@/shared/components/ContentRow.vue'
 import LoadMore from '@/shared/components/LoadMore.vue'
 import PlaceMap from '@/shared/components/PlaceMap.vue'
+import StoredPhoto from '@/shared/components/StoredPhoto.vue'
 import { usePagedList } from '@/shared/composables/usePagedList'
 import { usePageTitle } from '@/shared/composables/usePageTitle'
 import { labelName, t } from '@/shared/i18n'
@@ -202,6 +203,7 @@ const toggle = (current: string | undefined, slug: string) => (current === slug 
           :data-area="place.region.slug"
           :class="{ selected: place.id === selectedId }"
         >
+          <StoredPhoto v-if="place.photos?.length" :photo="place.photos[0]!" :alt="place.name" class="place-thumb" />
           <RouterLink :to="{ name: 'place-detail', params: { id: place.id } }" class="place-name" lang="ja">{{ place.name }}</RouterLink>
           <p>
             <span class="region">{{ labelName(place.region) }}</span>
@@ -214,14 +216,14 @@ const toggle = (current: string | undefined, slug: string) => (current === slug 
       </ul>
     </div>
 
-    <ul v-else-if="filters.near" class="rows">
+    <ul v-else-if="filters.near" class="rows row-grid">
       <li v-for="item in nearbyContents" :key="item.content.id">
         <ContentRow :content="item.content" :distance-m="item.distance_m" />
       </li>
     </ul>
 
     <template v-else>
-      <ul class="rows">
+      <ul class="rows row-grid">
         <li v-for="content in list.items.value" :key="content.id"><ContentRow :content="content" /></li>
       </ul>
       <p v-if="list.isEmpty.value" class="notice" role="status">
@@ -246,7 +248,7 @@ h1 {
 }
 .search {
   display: flex;
-  max-width: 34rem;
+  max-width: min(100%, 40rem);
   margin-top: 0.75rem;
 }
 .search input {
@@ -309,10 +311,6 @@ h1 {
   color: var(--ink);
   font-weight: 700;
 }
-.rows {
-  max-width: 48rem;
-}
-.rows li + li,
 .place-list li + li {
   border-top: 1px solid var(--rule);
 }
@@ -337,6 +335,13 @@ h1 {
   border-left-color: var(--area);
   background: var(--paper-light);
 }
+.place-thumb {
+  margin-bottom: 0.4rem;
+}
+.place-thumb :deep(img) {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
 .place-name {
   font-family: var(--font-title);
   font-weight: 700;
@@ -355,8 +360,8 @@ h1 {
 @media (min-width: 900px) {
   .map-view {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 2rem;
   }
   .map {
     position: sticky;

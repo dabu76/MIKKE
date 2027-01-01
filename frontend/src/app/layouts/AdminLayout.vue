@@ -42,7 +42,7 @@ async function logout() {
   gap: 0.25rem 1.5rem;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem var(--gutter);
   border-bottom: 1.5px solid var(--ink);
 }
 .brand {
@@ -70,8 +70,8 @@ async function logout() {
   text-underline-offset: 0.2em;
 }
 .admin-main {
-  max-width: calc(var(--content-width) + 2.5rem);
+  max-width: calc(var(--content-width) + var(--gutter) * 2);
   margin: 0 auto;
-  padding: 2rem 1.25rem;
+  padding: 2rem var(--gutter);
 }
 </style>

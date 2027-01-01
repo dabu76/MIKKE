@@ -27,6 +27,10 @@ import { t } from '@/shared/i18n'
       <p>
         {{ t.footer.osmBefore }}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>{{ t.footer.osmAfter }}
       </p>
+      <p class="legal-links">
+        <RouterLink :to="{ name: 'terms' }">{{ t.footer.terms }}</RouterLink>
+        <RouterLink :to="{ name: 'privacy' }">{{ t.footer.privacy }}</RouterLink>
+      </p>
     </footer>
   </div>
 </template>
@@ -57,6 +61,11 @@ import { t } from '@/shared/i18n'
   margin: 0 auto;
   padding-inline: var(--gutter);
 }
+.legal-links {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.875rem;
+}
 .site-header {
   display: flex;
   align-items: baseline;
@@ -73,7 +82,7 @@ import { t } from '@/shared/i18n'
 }
 nav {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 nav a {
   padding: 0.5rem 0;
@@ -91,7 +100,7 @@ nav a.router-link-exact-active {
   outline: none;
 }
 .site-footer {
-  margin-top: 5rem;
+  margin-top: var(--space-section);
   padding-block: 2rem 3rem;
   font-size: 0.8125rem;
   color: var(--ink-soft);

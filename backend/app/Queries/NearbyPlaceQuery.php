@@ -27,7 +27,7 @@ class NearbyPlaceQuery
             ->whereRaw('ST_DWithin(location, ?::geography, ?)', [$point, $radiusM])
             ->whereHas('contents', $visible)
             ->with([
-                'region', 'types',
+                'region', 'types', 'media',
                 'contents' => fn ($q) => $visible($q)->with(PublicContentQuery::summaryRelations())
                     ->orderByDesc('last_published_at')->orderByDesc('contents.public_id'),
             ])

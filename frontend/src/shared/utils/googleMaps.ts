@@ -2,7 +2,7 @@ import { locale } from '@/shared/i18n'
 
 /**
  * Google Maps JavaScript API の読み込み。キーは frontend/.env.local に書く（Git管理外）。
- * ブラウザに渡る値なので、Google Cloud側で「HTTPリファラー」と「Maps JavaScript API」に制限すること。
+ * ブラウザに渡る値なので、Google Cloud側で「HTTPリファラー」と「Maps JavaScript API」「Places API (New)」に制限すること。
  */
 const API_KEY: string | undefined = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || undefined
 
@@ -40,7 +40,7 @@ export function loadGoogleMaps(): Promise<void> {
       v: 'weekly',
       language: locale,
       region: 'JP',
-      libraries: 'marker',
+      libraries: 'marker,places',
       loading: 'async',
       callback: '__mikkeMapsReady',
     })

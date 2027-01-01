@@ -44,6 +44,18 @@ const router = createRouter({
           component: () => import('@/features/contents/pages/ContentDetailPage.vue'),
           props: true,
         },
+        {
+          path: 'terms',
+          name: 'terms',
+          component: () => import('@/features/legal/pages/LegalPage.vue'),
+          props: { kind: 'terms' },
+        },
+        {
+          path: 'privacy',
+          name: 'privacy',
+          component: () => import('@/features/legal/pages/LegalPage.vue'),
+          props: { kind: 'privacy' },
+        },
       ],
     },
     // 管理画面
@@ -61,6 +73,32 @@ const router = createRouter({
           path: '',
           name: 'admin-dashboard',
           component: () => import('@/features/admin/pages/AdminDashboardPage.vue'),
+        },
+        {
+          path: 'candidates',
+          name: 'admin-candidates',
+          component: () => import('@/features/admin/pages/AdminCandidatesPage.vue'),
+        },
+        {
+          path: 'place-photos',
+          name: 'admin-place-photos',
+          component: () => import('@/features/admin/pages/AdminPlacePhotosPage.vue'),
+        },
+        {
+          path: 'contents',
+          name: 'admin-contents',
+          component: () => import('@/features/admin/pages/AdminContentsPage.vue'),
+        },
+        {
+          path: 'contents/:id',
+          name: 'admin-content-edit',
+          component: () => import('@/features/admin/pages/AdminContentEditPage.vue'),
+          props: true,
+        },
+        {
+          path: 'google-places',
+          name: 'admin-google-places',
+          component: () => import('@/features/admin/pages/AdminGooglePlacesPage.vue'),
         },
       ],
     },

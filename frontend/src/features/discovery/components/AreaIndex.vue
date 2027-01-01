@@ -31,15 +31,16 @@ onMounted(async () => {
 
 <style scoped>
 section {
-  margin-top: 3.5rem;
+  margin-top: var(--space-section);
 }
 h2 {
   font-size: 1.25rem;
 }
+/* 狭い画面は2列、広がるにつれて4列に。 */
 ul {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(45%, 9rem), 1fr));
+  gap: 1rem;
   margin: 0.75rem 0 1rem;
 }
 a:not(.button) {
@@ -54,11 +55,5 @@ a:not(.button) {
 }
 a:not(.button):hover {
   color: var(--area-text);
-}
-@media (min-width: 720px) {
-  ul {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-  }
 }
 </style>
