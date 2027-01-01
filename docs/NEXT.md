@@ -39,6 +39,11 @@
   - 返らない → プロジェクト側の問題の可能性が高いので、Google Maps Platform のサポートに問い合わせる。
   - 確認が終わったら、新しいキーは必ず削除する。
 
+## Azure への公開（ADR-019）
+
+- 手順は `docs/deploy-azure.md`。コード側（nginx 設定・startup.sh・画面を返すルート・deploy-azure ワークフロー）は準備済み。
+- ユーザーの作業：App Service 作成、環境変数（APP_KEY は make-app-key.bat、DB_URL）、GitHub の AZURE_WEBAPP_NAME / AZURE_WEBAPP_PUBLISH_PROFILE / GOOGLE_MAPS_API_KEY。
+
 ## 次にやる候補（優先順）
 
 1. PC の Git を main に切り替える（まだ feature/osaka-candidates のまま）。

@@ -1,0 +1,2 @@
+*.sh text eol=lf
+backend/deploy/azure/nginx-default text eol=lf
