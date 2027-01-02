@@ -7,7 +7,8 @@ cd /home/site/wwwroot
 cp deploy/azure/nginx-default /etc/nginx/sites-available/default
 service nginx reload
 
-php artisan optimize:clear
+# ルートのキャッシュは配置物に入れてある（deploy-azure ワークフローで作る）。
+# 配置しても再起動されないことがあるため、起動時のキャッシュは環境変数に依存する設定だけにする。
+php artisan config:clear
+php artisan view:clear
 php artisan config:cache
-php artisan route:cache
-php artisan view:cache

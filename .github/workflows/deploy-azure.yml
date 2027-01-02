@@ -52,6 +52,15 @@ jobs:
         working-directory: backend
         run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
+      # ルートのキャッシュは毎回ここで作り直して配置物に含める（古いキャッシュが残らないように）。
+      - name: Cache routes
+        working-directory: backend
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        run: |
+          php artisan route:clear
+          php artisan route:cache
+
       - name: Package
         working-directory: backend
         run: |
